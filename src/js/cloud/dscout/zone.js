@@ -71,9 +71,11 @@
     const tlNow = (uNow.traps || {}).list || [];
     const traps = (ru?.traps || []).slice().sort((a, b) => String(b.taken_at).localeCompare(String(a.taken_at)));
     const tPend = pendHere.filter(r => r.payload.view.kind === 'trap');
-    if (tl.length || traps.length || tPend.length) {
+    // + New trap at the end of the row: a card hung where none is known yet, placed by its code (dgNewTrap, 0.11.152)
+    const canNew = canFile && !!dgZoneNo(u);
+    if (tl.length || traps.length || tPend.length || canNew) {
       box.append(el('div', 'fb-sec dg-h', 'Traps'));
-      if (tl.length) {
+      if (tl.length || canNew) {
         const chips = el('div', 'dg-tchips');
         tl.forEach(t0 => {
           const t = tlNow.find(x => x.trap_id === t0.trap_id) || t0;       // as it will be once this phone has sent its photos
@@ -94,6 +96,12 @@
           b.onclick = () => (canFile && !shots.length && !t.skipped ? dgReadTrap(farmId, u, ru, t0, !canAdd) : dgTrapGallery(farmId, u, ru, t0, t, D, shots, pend));
           chips.append(b);
         });
+        if (canNew) {
+          const nb = el('button', 'dg-tchip add', '+ New trap');
+          nb.type = 'button'; nb.title = 'A trap not in this row yet: its row and metres, then its photos';
+          nb.onclick = () => dgNewTrap(farmId, u, ru, !canAdd);
+          chips.append(nb);
+        }
         box.append(chips);
       }
       // a trap photo of no chip here (a trap moved or retired since): its card, as before

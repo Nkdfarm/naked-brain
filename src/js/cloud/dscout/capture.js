@@ -333,6 +333,70 @@
       missed = 0;
     }
   }
+  // a trap not on the zone's row yet (0.11.152; owner 16 Dec 2026: "add the traps captures in farmbox digital scouting
+  // naked brain, use the same logic for location than farmlab"). FarmBox1 had no trap since its placeholders were
+  // retired (0146) and the old round that made them from their code was removed (17 Nov 2026). Placed as FarmLab's are,
+  // by the position on the card: the zone's number, the row — in a zone of tables (FarmBox1 Zones 2–4) the table's
+  // letter — and the metres from the corridor, two digits (1A26, 1F03; FarmLab's "Zone 4.1" is 41). The zone is the one
+  // open, so the trap cannot land on another; the server makes it from the code at its first photo (dg_read_trap with no
+  // trap_id → record_trap_readings → position_from_code, which finds FarmBox1's table from 2A06), and the second side
+  // finds it by the same code. A code already on the row opens that trap.
+  const dgZoneNo = u => { const m = /^Zone\s+(\d+)(?:\.(\d+))?(?:\s+·.*)?$/i.exec(String(u?.name || '').trim()); return m ? m[1] + (m[2] || '') : null; };
+  async function dgNewTrap(farmId, u, ru, fromGallery = false) {
+    const n = dgZoneNo(u);
+    if (!n) return;
+    const pick = await dgSheet(`New trap · ${u.name}`, (card, done) => {
+      card.append(el('div', 'fb-meta', 'Where the card hangs, as at FarmLab: its row (in a zone of tables, the table\'s letter) and how many metres from the corridor.'));
+      const row = el('input', 'fb-note'); row.type = 'text'; row.maxLength = 2; row.placeholder = 'Row or table: A, B, C…';
+      row.setAttribute('autocapitalize', 'characters'); row.setAttribute('aria-label', 'Row or table letter');
+      const m = el('input', 'fb-num'); m.type = 'number'; m.min = '0'; m.max = '99'; m.step = '1'; m.inputMode = 'numeric'; m.placeholder = 'm';
+      m.setAttribute('aria-label', 'Metres from the corridor');
+      const mrow = el('div', 'fb-actions'); mrow.append(el('span', null, 'Metres from the corridor'), m);
+      const st = { colour: 'both' };
+      const sides = el('div', 'fb-actions');
+      const sb = [['both', 'Yellow and blue'], ['yellow', 'Yellow only']].map(([v, l]) => {
+        const b = el('button', 'fb-btn', l); b.type = 'button';
+        b.onclick = () => { st.colour = v; sb.forEach(([x, bb]) => bb.setAttribute('aria-pressed', String(x === v))); };
+        return [v, b];
+      });
+      sb.forEach(([v, b]) => { b.setAttribute('aria-pressed', String(v === st.colour)); sides.append(b); });
+      const code = el('div', 'fb-meta');
+      const read = () => {
+        const r = row.value.toUpperCase().replace(/[^A-Z]/g, '');
+        const mv = m.value === '' ? NaN : Number(m.value);
+        const ok = /^[A-Z]{1,2}$/.test(r) && Number.isInteger(mv) && mv >= 0 && mv <= 99;
+        return { ok, r, mv, code: ok ? n + r + String(mv).padStart(2, '0') : null };
+      };
+      const paint = () => { const x = read(); code.textContent = x.ok ? `Trap ${x.code} · ${u.name} · row ${x.r} · ${x.mv} m` : `Its code: ${n}, the row, the metres (${n}A06)`; };
+      row.oninput = () => { const v = row.value.toUpperCase().replace(/[^A-Z]/g, ''); if (row.value !== v) row.value = v; paint(); };
+      m.oninput = paint;
+      paint();
+      const go = el('button', 'fb-btn fb-btn-primary', fromGallery ? '{i:image} Choose its photos' : '{i:camera} Photograph it'); go.type = 'button';
+      go.onclick = () => {
+        const x = read();
+        if (!/^[A-Z]{1,2}$/.test(x.r)) { showToast('Type the row or table letter', 'error'); row.focus(); return; }
+        if (!x.ok) { showToast('Type the metres from the corridor, 0 to 99', 'error'); m.focus(); return; }
+        done({ code: x.code, colour: st.colour });
+      };
+      const no = el('button', 'fb-btn', 'Cancel'); no.type = 'button'; no.onclick = () => done(null);
+      const acts = el('div', 'fb-actions'); acts.append(go, no);
+      card.append(row, mrow, el('div', 'fb-meta', 'The card'), sides, code, acts);
+      setTimeout(() => row.focus(), 50);
+    });
+    if (!pick) return;
+    const known = ((u.traps || {}).list || []).find(t => t.code === pick.code || t.spot === pick.code);
+    if (known) { showToast(`Trap ${dgTrapName(known)} is already in this zone`, 'info'); return dgReadTrap(farmId, u, ru, known, fromGallery); }
+    // the same new card already photographed on this phone and still to send (no chip yet): only its missing side
+    const t = { trap_id: null, code: pick.code, spot: pick.code, colour: pick.colour };
+    const waiting = (await dgPending()).filter(r => !r.dead && r.payload.view.kind === 'trap' && !r.payload.view.trap_id
+                                                 && r.payload.view.farm_id === farmId && r.payload.view.code === pick.code);
+    if (waiting.length) {
+      if (waiting.some(r => r.payload.view.side)) t.colour = 'both';
+      waiting.forEach(r => { const s = r.payload.view.side; if (s) t[s] = true; });
+      showToast(`Trap ${pick.code} is already waiting to be sent from this phone`, 'info');
+    }
+    return dgReadTrap(farmId, u, ru, t, fromGallery);
+  }
   // one side: the card cropped from the photo, the check when there is one, New card or Replaced if the person says so,
   // then sent. Counting v5 (0.11.138): no more question from the phone's count against the card's history — "fewer
   // than this card already had … a new card?", "Keep N" and the reference picture on a 0 came from a count that reads

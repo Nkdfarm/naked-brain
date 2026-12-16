@@ -9,6 +9,8 @@
     .dg-tchip.wait { border-style: dashed; }
     .dg-tchip.bad { outline: 2px solid var(--error); outline-offset: 1px; }
     .dg-tchip:disabled { opacity: 1; cursor: default; }
+    /* + New trap (0.11.152): at the end of the row, not a trap to do */
+    .dg-tchip.add { border: 1.5px dashed var(--border); background: transparent; color: var(--text-muted); font-weight: 600; }
     /* a trap's sides on its chip: a yellow and a blue dot, filled once photographed, a ring until then, grey when not read
        today; the chip itself is red until every side is in, green after */
     .dg-sdot { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; --c: #f2d21b; background: var(--c); }
