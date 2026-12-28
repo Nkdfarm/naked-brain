@@ -50,7 +50,7 @@
     let own = false;                                       // this code aborted it on purpose (the task_workers rewrite)
     try {
       return await new Promise((res, rej) => {
-        const t = d.transaction(store, mode), s = t.objectStore(store);
+        const t = d.transaction(store, mode), s = t.objectStore([].concat(store)[0]);   // several stores: fn gets the first
         const abort0 = t.abort;
         t.abort = function () { own = true; return abort0.call(t); };
         const out = fn(s);

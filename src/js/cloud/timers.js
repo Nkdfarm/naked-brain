@@ -402,6 +402,11 @@
       xb.title = 'The day\'s scouting, live: see and add photos, notes and traps in each zone';
       xb.onclick = () => openDigital({});
       whoBox.after(xb);
+      // the Log (28 Dec 2026) beside it: harvest, drain, spray and planting written on the spot
+      const doors = el('div', 'fb-doors'), lb = el('button', 'btn btn-block fb-extra', '{i:clipboard} Log');
+      lb.id = 'fb-logbtn'; lb.type = 'button'; lb.title = 'Write a harvest, a drain reading, a spray or a planting';
+      lb.onclick = () => openLog();
+      xb.replaceWith(doors); doors.append(xb, lb);
     }
     const weekAgo = addDays(today, -7);
     const past = groups.filter(t => t.planned_date < today && t.planned_date >= weekAgo && mine(t));

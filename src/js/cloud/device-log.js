@@ -133,6 +133,7 @@
             if (r && r.refused && row.payload.action === 'start') timerCloseLocal(row.payload.task_id);   // FarmBox 0201: somebody else holds it
           } catch (e) { if (!refusedForGood(e)) throw e; }   // a task gone or closed: the event has nothing left to do
         }
+        else if (row.payload.__log) await logSendRow(row.payload);   // a harvest, drain, spray or planting of the Log (28 Dec 2026)
         else if (row.payload.__skip) {
           try { await api('/rest/v1/rpc/skip_task', {
             method: 'POST', body: JSON.stringify({ p_task: row.payload.task_id, p_reason: row.payload.reason, p_note: row.payload.note }) }); }
@@ -284,13 +285,16 @@
         if (!isUp(row) && !row.payload.__clock && !row.payload.__feedback) told++;
       } catch (e) {
         if (e && e.superseded) continue;   // a newer row took its place while it was sent: that one goes in the next pass
-        const dead = refusedForGood(e);
-        if (dead || row.tries === 2) clientNote(dead ? 'refused' : 'retry', `${row.payload.__upload ? 'photo' : row.payload.__gallery ? 'gallery' : row.payload.__timer ? 'timer' : 'report'}: ${String(e.message || e).slice(0, 200)}`);
+        // a record of the Log is judged by the server's code too: one gone comes as a 500, and a server without the Log
+        // yet answers 404, which only waits (logFate, js/cloud/log/rules.js)
+        const dead = row.payload.__log ? logFate(e) === 'aside' : refusedForGood(e);
+        if (dead || row.tries === 2) clientNote(dead ? 'refused' : 'retry', `${row.payload.__upload ? 'photo' : row.payload.__gallery ? 'gallery' : row.payload.__timer ? 'timer' : row.payload.__log ? 'log ' + row.payload.kind : 'report'}: ${String(e.message || e).slice(0, 200)}`);
         // a row taken back while it was being sent (a digital scouting vote changed meanwhile, a gallery photo
         // discarded, Remove from this phone) is not written back: it would come back beside the newer one; nor is the
         // older row written over a newer one under the same id (0.11.146)
         try { await outboxKeep({ ...row, tries: row.tries + 1, error: String(e.message || e).slice(0, 160), dead }); }
         catch (e2) { if (e2.superseded) continue; throw e2; }
+        if (row.payload.__log) logFailed(row.payload, e, dead);
         // set aside, and it closed a task: the sync kept that task closed while the report waited. The next sync reads
         // everything again, so the card shows what the server holds instead of "done" for ever.
         if (dead && row.payload && row.payload.task_id) { cursorGen++; try { await setKV('cursor', null); } catch (e2) { /* the next full sync does it */ } }
@@ -301,6 +305,7 @@
     }
     if (told) liveSay();
     paintFoot();
+    logRepaint();
     try { glSoon(); } catch (e) { /* the Gallery part is not there yet */ }
   }
 

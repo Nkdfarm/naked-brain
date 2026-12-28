@@ -207,6 +207,8 @@
           say('A note about the whole greenhouse sent as written.');
         } catch (e) { say(`A whole-greenhouse note not sent — ${String(e.message || e).slice(0, 110)}`, true); }
       }
+      // 1d. a form of the Log started and not saved is no record yet: it stays, and is said
+      for (const line of await logUnsaved().catch(() => [])) say(line);
       // 2. the outbox: what was set aside goes back in, the photos go on any connection
       const before = await all('outbox');
       if (before.some(r => r.dead)) await putAll('outbox', before.filter(r => r.dead).map(r => ({ ...r, dead: false })));
@@ -218,10 +220,10 @@
       // what the server answered and said no to (set aside, or an error with a status) cannot go by trying again: it is
       // offered for removal. What never reached the server (no signal, a time-out) waits for the next Send.
       // 0.11.146: only a refusal for good — a 5xx, 429 or 401 last time is the server's trouble or a sign-in, and goes later
-      const said = r => r.dead || refusedForGood({ message: r.error });
+      const said = r => logRowSaid(r);            // a record of the Log by the server's code (js/cloud/log/store.js)
       const refused = after.filter(said), left = after.filter(r => !said(r));
       if (left.length) say(`${left.length} still waiting for a connection — press Send everything now again.`, true);
-      refused.forEach(r => cant(`${/^410 /.test(String(r.error || '')) ? 'Cannot be sent' : 'Refused by the server'}: ${String(r.error || 'no reason given').replace(/^\d+ /, '').slice(0, 140)}`, () => del('outbox', r.id)));
+      refused.forEach(r => cant(r.payload && r.payload.__log ? `${logRowName(r.payload)}: not accepted. ${logWhy(r.error)}` : `${/^410 /.test(String(r.error || '')) ? 'Cannot be sent' : 'Refused by the server'}: ${String(r.error || 'no reason given').replace(/^\d+ /, '').slice(0, 140)}`, () => del('outbox', r.id)));
       if (!lines.length) say('Nothing was waiting on this phone: everything had already been sent.');
       sync(false, true).catch(() => {});
     } catch (e) { say('Send stopped: ' + String(e.message || e).slice(0, 140), true); }

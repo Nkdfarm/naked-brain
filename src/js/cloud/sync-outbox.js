@@ -35,7 +35,7 @@
   // loaded every waiting photo's bytes at each sync)
   const outboxLight = () => scan('outbox', r => { const p = r.payload;
     return { task: !r.dead && p && p.task_id && (p.__tick || p.__skip || (!p.__timer && !p.__upload && !p.__clock
-        && !p.__feedback && !p.__ghnote && p.status === 'completed')) ? p.task_id : null, clock: !!(p && p.__clock) }; });
+        && !p.__feedback && !p.__ghnote && !p.__log && p.status === 'completed')) ? p.task_id : null, clock: !!(p && p.__clock) }; });
   const unsentTasks = rows => new Set(rows.filter(x => x.task).map(x => x.task));
   async function sync(full, quiet) {
     if (syncing || !session) return;
@@ -175,11 +175,12 @@
       // not waited for (0.11.146, review of 16 Nov): a flush with full photos runs for minutes, and every sync meanwhile
       // did nothing — the minute's, the live "moved", the ⟳ tap. flush() is one pass at a time by itself.
       flush().catch(e => console.warn('flush:', e));
+      logSync(quiet ? LOG_FRESH : 0).catch(e => console.warn('log_board:', e));   // the Log's board (28 Dec 2026), not waited for either
       // a sync never pulls anybody out of a task or a checklist they have open (0.11.39)
       // the minute's quiet sync (0.11.84) redraws the day only when a task, a name or somebody's timer moved
       const moved = !quiet || dgMoved || (d.tasks || []).length > 0 || (d.deleted || []).length > 0
         || JSON.stringify(d.task_times || []) !== timesBefore || fbkWas !== !!FEEDBACK_ON;
-      if ($('task').classList.contains('hidden') && $('run').classList.contains('hidden')) {
+      if ($('task').classList.contains('hidden') && $('run').classList.contains('hidden') && $('log').classList.contains('hidden')) {
         if (moved && !(quiet && document.querySelector('.fb-sheet, .fb-undo.show'))) showWeek(); else paintFoot();
       } else paintFoot();
     } catch (e) {
@@ -294,16 +295,19 @@
   // one is being sent, and the pass deleted the newer one as sent or wrote the older one back over it. A pass now
   // writes back or deletes only the row it read (sameRow, in the flush).
   let revN = 0;
-  async function queueRows(rows) {
+  // draft: the key of the kept form these rows were written from, taken away in the same transaction (28 Dec 2026)
+  async function queueRows(rows, draft = null) {
     for (const r of rows) await packRow(r.payload);
     const t = Date.now().toString(36);
-    await putAll('outbox', rows.map(r => ({ ...r, rev: `${t}-${++revN}` })));
+    const list = rows.map(r => ({ ...r, rev: `${t}-${++revN}` }));
+    if (draft) await tx(['outbox', 'kv'], 'readwrite', s => { list.forEach(r => s.put(r)); s.transaction.objectStore('kv').delete(draft); });
+    else await putAll('outbox', list);
     outboxDirty = true;
   }
   async function queue(payloads) {
     const list = Array.isArray(payloads) ? payloads : [payloads];
     await queueRows(list.map((payload, i) => ({ id: payload.client_run_id, payload, tries: 0, at: Date.now() + i })));
-    list.forEach(p => { if (!p.__timer && !p.__upload && !p.__tick && !p.__skip && !p.__clock && !p.__feedback && !p.__ghnote && !p.__gallery) keepSent(p); });
+    list.forEach(p => { if (!p.__timer && !p.__upload && !p.__tick && !p.__skip && !p.__clock && !p.__feedback && !p.__ghnote && !p.__gallery && !p.__log) keepSent(p); });
     // done, not done, or a checklist sent: that task's timer stops (the server stops its own with the task)
     list.forEach(p => { if (p.task_id && (p.__tick || p.__skip || (!p.__timer && !p.__upload && p.status === 'completed'))) timerCloseLocal(p.task_id); });
     outboxDirty = true;                    // a pass already running takes these before it goes on with the photos (doFlush)

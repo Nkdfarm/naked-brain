@@ -8,6 +8,7 @@ css/sop.css
 css/cloud-tasks.css
 css/cloud-scouting.css
 css/cloud-run.css
+css/cloud-log.css
 html/head-end.html
 = <script>
 js/app/icons.js
@@ -52,6 +53,10 @@ js/cloud/timers.js
 js/cloud/clock.js
 js/cloud/swipe-open.js
 js/cloud/extra-hub.js
+js/cloud/log/rules.js
+js/cloud/log/store.js
+js/cloud/log/page.js
+js/cloud/log/forms.js
 js/cloud/dscout/rules.js
 js/cloud/dscout/day-page.js
 js/cloud/dscout/feed.js

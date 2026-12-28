@@ -20,7 +20,7 @@
     box.textContent = 'Last synced ' + (day === farmDay() ? '' : fmtDay(day) + ' ') + hm;
     box.classList.toggle('stale', day !== farmDay());   // not today: said in the warning colour
   }
-  const views = ['auth', 'week', 'task', 'run', 'lot'];
+  const views = ['auth', 'week', 'task', 'run', 'lot', 'log'];
   const backStack = [];
   let unwinding = 0;
 

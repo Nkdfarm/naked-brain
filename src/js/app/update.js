@@ -4,7 +4,7 @@
   }
 
   // ─── VERSION CHECK ────────────────────────────────────────
-  const CURRENT_VERSION = '0.11.152';
+  const CURRENT_VERSION = '0.11.153';
   let updateAvailable = false;
 
   let lastSaid = null, notYetAt = 0;
@@ -71,6 +71,8 @@
     if (document.visibilityState !== 'visible') return false;
     const run = document.getElementById('fb-run');
     if (run && !run.classList.contains('hidden')) return false;
+    const log = document.getElementById('fb-log');
+    if (log && !log.classList.contains('hidden')) return false;
     if (document.querySelector('.fb-sheet, .fb-cam, .fb-viewer, .fb-measure')) return false;
     const a = document.activeElement;
     if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable)) return false;

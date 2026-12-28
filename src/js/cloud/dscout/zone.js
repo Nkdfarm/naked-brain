@@ -48,6 +48,8 @@
     box.append(dgCounterLine(uNow, adds ? `${adds} sending` : ''));
     const miss = dgMissing(uNow).text;
     if (miss && D.is_today) box.append(el('div', 'fb-meta dg-missline', miss));
+    // the walk of this zone is finished: its drain reading, when it drains and has none today (28 Dec 2026)
+    if (!miss && D.is_today && dgCounters(uNow).some(c => c.done > 0)) { const offer = await logDrainOffer(farmId, u.zone_id || u.unit_id); if (offer) box.append(offer); }
     const canAdd = dgCanAdd(D), canFile = dgCanFile(D);
     if (canAdd) {
       const add = el('button', 'btn btn-primary btn-lg btn-block', '{i:camera} Add a photo');

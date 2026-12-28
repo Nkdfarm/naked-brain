@@ -31,8 +31,9 @@ function setAppMode(mode) {
       // A checklist that is open stays open: coming back from Capture (or a tap on Tasks) used to draw the list over
       // it without the Back's own steps — the timer kept running and the task stayed held. Its back arrow is the way
       // to the list. A task page or the scouting hub holds nothing: Tasks goes to the list from there, as always.
+      // So does a form of the Log (28 Dec 2026): what is typed in a correction is kept nowhere else.
       let inside = false;
-      try { inside = ['fb-run'].some(id => { const v = document.getElementById(id); return !!v && !v.classList.contains('hidden'); }); } catch (e) { inside = false; }
+      try { inside = ['fb-run', 'fb-log'].some(id => { const v = document.getElementById(id); return !!v && !v.classList.contains('hidden') && (id !== 'fb-log' || v.dataset.page === 'form'); }); } catch (e) { inside = false; }
       if (window.fbOpen && !inside) window.fbOpen();
     }
     else if (window.sopOpen) window.sopOpen();
