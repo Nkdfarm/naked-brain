@@ -4,8 +4,10 @@
 <section class="app-view" id="viewFarmbox" aria-label="Tasks">
   <div class="sop-bar">
     <button id="fb-back" class="btn-icon hidden" aria-label="Back" title="Back">←</button>
+    <button class="btn-icon" id="fb-menu" data-menu aria-label="Open the menu" title="Menu"><i data-ic="menu"></i></button>
     <div id="fb-title" class="hdr-title">Tasks</div>
     <span id="fb-net" class="net-pill hidden">Offline</span>
+    <div id="fb-side" class="fb-side"></div>
     <button id="fb-sendall" class="btn-icon fb-sendall" aria-label="Send everything now: everything on this phone, as it stands" title="Send everything now: everything on this phone, as it stands"><i data-ic="upload"></i> Send all</button>
     <button id="fb-scan" class="btn-icon" aria-label="Scan a batch label" title="Scan a batch label"><i data-ic="qr"></i></button>
     <button id="fb-sync" class="btn-icon" aria-label="Sync now" title="Sync now">⟳</button>
@@ -28,12 +30,12 @@
     <!-- my week -->
     <div id="fb-week" class="doc hidden">
       <div id="fb-lastSync" class="fb-lastsync" role="status"></div>
-      <div class="hero"><h1 id="fb-weekTitle">This week</h1><p id="fb-weekSub">Your farm work, day by day.</p></div>
+      <div id="fb-map"></div>
+      <div class="nm-tasks"><h2>Tasks</h2><span id="fb-weekSub"></span><div id="fb-who" class="fb-who"></div></div>
       <div id="fb-clock" class="fb-clock"></div>
-      <div id="fb-who" class="fb-who"></div>
       <div id="fb-next"></div>
       <div id="fb-days"></div>
-      <div id="fb-empty" class="config-hint hidden">Nothing planned yet. Tap ⟳ to sync.</div>
+      <div id="fb-empty" class="config-hint hidden">Nothing planned yet. Sync is in the menu.</div>
       <div class="config-hint" id="fb-foot"></div>
     </div>
 

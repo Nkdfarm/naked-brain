@@ -144,13 +144,16 @@
     const files = await dgPickFile(true);
     if (!files.length) return;
     let saved = 0, left = 0, old = 0;
+    const at = DG.place;                       // each one starts from the place chosen on the map, not from the photo before
     const elsewhere = new Set();
     for (let i = 0; i < files.length; i++) {
+      DG.place = at;
       const out = await dgFilePhoto(farmId, u, ru, files[i], files.length > 1 ? `${i + 1} of ${files.length}` : '');
       if (out === 'stop') { left += files.length - i; break; }
       if (out === 'saved') { saved++; if (files[i].__day && files[i].__day !== DG.day) elsewhere.add(files[i].__day); }
       else if (out === 'old') old++; else left++;
     }
+    if (files.length > 1) { DG.place = at; if (DG.page === 'zone' && dgOpen()) await dgPaintZone(); }
     if (files.length === 1 && saved === 0) return;        // one photo: its own toast was enough (old, unreadable) or none wanted
     const words = [saved ? `${saved} saved` : null, elsewhere.size ? 'some in the report of ' + [...elsewhere].sort().map(fmtDay).join(', ') : null,
                    left ? `${left} left out` : null, old ? `${old} older than ${DG_BACK_DAYS} days, not added` : null].filter(Boolean).join(' · ');
@@ -162,7 +165,7 @@
     if (w.old) { if (!of) showToast(dgTooOld(w.old), 'error'); return 'old'; }
     let big;
     try { big = await shrinkPhoto(f, FULL_PX, null); } catch (e) { showToast('That photo could not be read' + (of ? '' : ' — try again'), 'error'); return 'error'; }
-    const p = { taken_at: w.at, full_w: big.canvas.width, full_h: big.canvas.height, measures: [], note: '', note_level: null };
+    const p = { taken_at: w.at, place: DG.place, full_w: big.canvas.width, full_h: big.canvas.height, measures: [], note: '', note_level: null };
     p.thumb = shrinkCanvas(big.canvas, 640, 0.6);
     p.full = await new Promise(res => big.canvas.toBlob(res, 'image/jpeg', FULL_Q));
     const c1600 = scaleCanvas(big.canvas, 1600), cw = c1600.width;
@@ -178,17 +181,19 @@
       p.scale_source = 'marker'; p.scale_quad = m.quad; p.section = 'growth';
       await new Promise(res => measurePhoto(p, res));
     } else p.section = 'health';
-    const crops = (ru?.crops || []);
+    const crops = (ru?.crops || []), bay = mapBay(farmId, u.unit_id);
     p.part = p.section === 'growth' ? (crops.length && crops.every(c => HEAD_RE.test(c.name || '')) ? 'head' : 'fruit') : 'leaf';
     const title = (p.section === 'growth' ? 'Growth photo' : 'Plant health photo') + (of ? ' · ' + of : '');
     const ok = await dgSheet(title, (card, done) => {
       const img = el('img', 'dg-img big'); img.src = p.thumb; img.alt = '';
       img.onclick = () => photoViewer(p.full, { title });
+      card.classList.add('nm-shot');                 // the picture, the place and Save on one screen (29 Dec 2026)
       card.append(img, dgZoomButton(() => img.onclick()));
       { const wl = dgWhenLine(w); if (wl) card.append(wl); }
       if (p.section === 'growth') card.append(el('div', 'fb-meta', p.measures.length ? 'Sizes: ' + p.measures.map(x => `${x.what} ${x.mm} mm`).join(', ') : 'The scale card is in the picture: it goes in Growth.'));
-      else card.append(el('div', 'fb-meta', m && m.error ? 'The scale card reader is not on this phone yet (it needs signal once): it goes in Plant health.' : 'No scale card in the picture: it goes in Plant health.'));
+      else if (m && m.error) card.append(el('div', 'fb-meta', 'The scale card reader is not on this phone yet (it needs signal once): it goes in Plant health.'));
       card.append(dgChips(p.section === 'growth' ? GROWTH_PARTS : PARTS, () => p.part, v => { p.part = v; }));
+      if (bay) card.append(placeCard(farmId, bay, p));
       const note = el('input', 'fb-note'); note.type = 'text'; note.placeholder = 'Note (optional): what you see';
       const row = el('div', 'fb-note-row'); row.append(note, riskMenu(p, note, () => {}));
       card.append(row);
@@ -202,6 +207,7 @@
     });
     if (ok !== 'saved') return ok || 'left';
     try { f.__day = w.day; } catch (e) { /* a File that takes no property: the toast just says less */ }
+    DG.place = p.place;                      // the next photo starts from here: the button says so
     const day = w.day, cref = uuid(), path = dgPath(farmId, day, 'scout', cref);
     const crop = crops.length === 1 ? crops[0].id : null;
     const level = noteLevelOf(p);
@@ -209,9 +215,9 @@
       rpc: 'dg_add_photo',
       args: { p: { farm_id: farmId, client_ref: cref, zone_id: u.zone_id, system_id: u.system_id || null, photo_path: path, photo_data: p.thumb,
                    taken_at: p.taken_at, part: p.part, measures: p.measures, px_per_mm: p.px_per_mm ?? null, crop_id: crop,
-                   note: String(p.note || '').trim() || null, note_level: level, ...(p.section === 'growth' ? { section: 'growth' } : {}) } },
+                   note: String(p.note || '').trim() || null, note_level: level, ...(p.section === 'growth' ? { section: 'growth' } : {}), ...(bay && p.place ? { place: p.place } : {}) } },
       uploads: [{ path, blob: p.full, type: 'image/jpeg' }], chain: 'dg:' + cref,
-      view: { kind: 'photo', farm_id: farmId, unit_id: u.unit_id, section: p.section, part: p.part, thumb: p.thumb, note: String(p.note || '').trim(), note_level: level },
+      view: { kind: 'photo', farm_id: farmId, unit_id: u.unit_id, section: p.section, part: p.part, thumb: p.thumb, note: String(p.note || '').trim(), note_level: level, pos_code: placeCode(bay, p.place) || null },
       day
     });
     return 'saved';
@@ -341,7 +347,7 @@
   // open, so the trap cannot land on another; the server makes it from the code at its first photo (dg_read_trap with no
   // trap_id → record_trap_readings → position_from_code, which finds FarmBox1's table from 2A06), and the second side
   // finds it by the same code. A code already on the row opens that trap.
-  const dgZoneNo = u => { const m = /^Zone\s+(\d+)(?:\.(\d+))?(?:\s+·.*)?$/i.exec(String(u?.name || '').trim()); return m ? m[1] + (m[2] || '') : null; };
+  const dgZoneNo = u => { const m = /^(?:Zone|Bay)\s+(\d+)(?:\.(\d+))?(?:\s+·.*)?$/i.exec(String(u?.name || '').trim()); return m ? m[1] + (m[2] || '') : null; };
   async function dgNewTrap(farmId, u, ru, fromGallery = false) {
     const n = dgZoneNo(u);
     if (!n) return;

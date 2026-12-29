@@ -30,7 +30,7 @@
       LOG.units.forEach(u => { const b = logBtn('fb-btn', u.name, () => { LOG.farmId = u.id; logPaintHome(); }); b.setAttribute('aria-pressed', String(u.id === LOG.farmId)); row.append(b); });
       out.push(row);
     }
-    if (!board) out.push(el('div', 'config-hint', navigator.onLine ? 'The bays and crops are not on this phone yet. Tap ⟳ in a moment.' : 'The bays and crops are not on this phone yet. Connect once, then tap ⟳: after that the Log works without signal.'));
+    if (!board) out.push(el('div', 'config-hint', navigator.onLine ? 'The bays and crops are not on this phone yet. Try again in a moment.' : 'The bays and crops are not on this phone yet. Connect once, then tap ⟳: after that the Log works without signal.'));
     else if (!board.may_write) out.push(el('div', 'config-hint', 'You can read this farm, not write in its log.'));
     else {
       const grid = el('div', 'log-kinds');

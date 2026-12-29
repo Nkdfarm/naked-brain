@@ -30,7 +30,7 @@
 
   function show(name, title, back) {
     views.forEach(v => $(v).classList.toggle('hidden', v !== name));
-    $('title').textContent = title;
+    $('title').textContent = title; barSide(null);
     $('back').classList.toggle('hidden', !back);
     $('back').onclick = back ? () => history.back() : null;
     window.scrollTo(0, 0);
@@ -44,6 +44,7 @@
   }
 
   window.addEventListener('popstate', async () => {
+    if (menuBack()) return;
     if (!backStack.length) return;   // not ours: let it through
     // Back pressed while Capture is on screen: the checklist or task page open underneath stays as it is. The entry
     // the browser just left is put back, so the history and backStack stay in step and the page's own Back still works.

@@ -1391,10 +1391,6 @@
     #viewFarmbox .set-row > span:last-child { text-align: right; }
 
     /* ── the Log (28 Dec 2026) ───────────────────────────────────────────── */
-    .fb-doors { display: flex; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }
-    .fb-doors .fb-extra { margin: 0; }
-    .fb-doors #fb-extra { flex: 2; } .fb-doors #fb-logbtn { flex: 1; }
-    /* the bar keeps room for the name of the form: the scanner and Send all are one step back, on the task list */
     #viewFarmbox:has(#fb-log:not(.hidden)) :is(.fb-sendall, #fb-scan) { display: none; }
     .log-units { margin: var(--space-3) 0; }
     .log-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-3) 0; }
@@ -1451,6 +1447,104 @@
     .log-offer { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; font-size: var(--text-sm); color: var(--text-muted); }
     .log-offer span { flex: 1; min-width: 0; }
     .log-offer .log-off { width: 44px; padding: 0; background: transparent; border-color: transparent; color: var(--text-muted); }
+    /* the crops' colours: the same as Naked Heart's planner (console/styles.css --crop-…) */
+    :root { --crop-rocket: #baa54e; --crop-leaf: #598f60; --crop-herbs: #75a7b2; --crop-pepper: #ba7227; --crop-cucumber: #3b7097; --crop-tomato: #af3e32; --crop-strawberry: #d6c1a8; --crop-other: #7d8590; }
+
+    /* one top bar: the menu or Back, the title, one thing on the right. The app's header stays for Capture and for signing in */
+    body.src-cloud:is(.mode-sop, .mode-gallery):not(:has(#fb-auth:not(.hidden))) > header { display: none; }
+    body.src-cloud:not(.mode-sop) .app-tabs, body.src-cloud:not(:has(#fb-auth:not(.hidden))) .app-tabs { display: none; }
+    body:not(.src-cloud) header [data-menu], body.mode-sop header [data-menu] { display: none; }
+    #viewFarmbox .sop-bar, #viewGallery .sop-bar { position: sticky; top: 0; z-index: 50; padding: calc(env(safe-area-inset-top) + 4px) var(--space-4) 4px 6px; background: color-mix(in srgb, var(--bg) 82%, transparent);
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); gap: 4px; }
+    #viewFarmbox:has(#fb-auth:not(.hidden)) .sop-bar { display: none; }
+    #viewFarmbox .hdr-title, #viewGallery .hdr-title { font-size: 18px; font-weight: 650; }
+    .hdr-title small { font-size: inherit; font-weight: 500; color: var(--text-muted); }
+    /* with Back there is no menu, but in an open checklist: a note or a photo is taken in the middle of it */
+    #viewFarmbox:not(:has(#fb-run:not(.hidden))) #fb-back:not(.hidden) + #fb-menu { display: none; }
+    /* sending and syncing are in the menu; an open checklist keeps them */
+    #viewFarmbox:not(:has(#fb-run:not(.hidden))) :is(#fb-sendall, #fb-sync), #fb-scan { display: none !important; }
+    .fb-side { flex: none; max-width: 48%; font-size: var(--text-sm); color: var(--text-muted); white-space: nowrap; }
+    .fb-side select { max-width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--text-muted); font-size: 16px; text-align: right; }
+    .fb-side option { background: var(--surface); color: var(--text); }
+    .fb-lastsync:not(.stale) { display: none; }
+
+    /* the menu */
+    .nb-menu { position: fixed; inset: 0; z-index: 1450; background: rgba(0,0,0,.5); animation: nb-fade 160ms var(--ease); }
+    .nb-menu nav { width: min(300px, 84vw); height: 100%; overflow-y: auto; display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top) + 18px) 12px calc(env(safe-area-inset-bottom) + 18px); animation: nm-in 200ms var(--ease); }
+    .nb-menu nav:focus { outline: none; }
+    @keyframes nm-in { from { transform: translateX(-24px); opacity: 0; } }
+    .nb-menu-h { padding: 0 12px 12px; line-height: 1.25; } .nb-menu-h b { font-size: 14px; letter-spacing: .08em; } .nb-menu-h span { display: block; font-size: 13px; color: var(--text-muted); }
+    .nb-menu nav button { flex: none; display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 12px; border-radius: 14px; font-weight: 500; text-align: left; }
+    .nb-menu nav button.on { background: var(--accent-soft); font-weight: 600; }
+    .nb-menu nav .nb-ic { width: 21px; height: 21px; flex: none; }
+    .nb-menu hr { width: calc(100% - 24px); margin: 6px 12px; border: 0; border-top: 1px solid var(--border); }
+    .nb-menu p { margin: auto 12px 0; padding-top: 12px; font-size: 13px; color: var(--text-muted); }
+
+    /* the start page: the map over the tasks */
+    .nm-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 12px 10px; margin-bottom: var(--space-3); }
+    .nm-farm { padding: 0 4px 8px; font-size: 14px; font-weight: 650; }
+    .nm-line { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .nm-tile { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 7px; text-align: left; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+    .nm-tile:active { background: var(--surface-offset); }
+    .nm-tile:disabled { opacity: .55; }
+    .nm-tile-h { display: flex; flex-direction: column; line-height: 1.25; padding-left: 2px; min-width: 0; }
+    .nm-tile-h b { font-size: 14px; font-weight: 650; } .nm-tile-h small { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nm-mini { display: grid; gap: 2px; height: 84px; }
+    .nm-mini i { border-radius: 2px; background: var(--fill); opacity: .72; }
+    .nm-mini i.none { background: none; box-shadow: inset 0 0 0 1px var(--border-strong, var(--border)); opacity: 1; }
+    .nm-foot { padding-left: 2px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .nm-foot.part { color: var(--text); font-weight: 600; } .nm-foot.ok { color: var(--success); font-weight: 600; }
+    .nm-corridor { margin: 5px 0 12px; padding: 3px; text-align: center; font-size: 11px; color: var(--text-muted); background: var(--surface-offset); border-radius: 6px; }
+    .nm-corridor:last-child { margin-bottom: 0; }
+    .nm-tasks { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 2px var(--space-2); }
+    .nm-tasks h2 { font-size: 17px; font-weight: 650; } .nm-tasks > span { flex: 1; font-size: 13px; color: var(--text-muted); }
+    #viewFarmbox .nm-tasks .fb-who { flex: 0 1 180px; margin: 0; align-items: center; }
+
+    /* a bay */
+    .nm-map { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 12px 12px 12px 6px; margin-bottom: var(--space-3); }
+    .nm-map .nm-corridor { margin: 4px 0 0 26px; }
+    .nm-bay { display: grid; gap: 4px; height: 318px; } .nm-bay.many { column-gap: 2px; } .nm-bay.small { height: 168px; }
+    .nm-pole { align-self: end; text-align: center; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .nm-row { text-align: center; font-size: 12px; font-weight: 600; line-height: 18px; color: var(--text-muted); }
+    .nm-cell { position: relative; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--border); border-radius: 8px; }
+    .nm-cell::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill); opacity: .38; }
+    .nm-cell.none { border-style: dashed; border-color: var(--border-strong, var(--border)); } .nm-cell.none::before { display: none; }
+    .nm-cell.on { border: 2px solid var(--accent); } .nm-cell.on::before { opacity: .62; } .nm-cell.on.none { background: var(--accent-soft); border-style: solid; }
+    .nm-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+    .nm-code { font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; } .nm-bay.many .nm-code { display: none; }
+    .nm-bay.many svg { width: 14px; height: 14px; }
+    .nm-n { position: absolute; top: 3px; right: 3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--text); color: var(--bg); font-size: 11px; font-weight: 700; line-height: 17px; }
+    .dg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-bottom: var(--space-3); }
+    .dg-ph { min-width: 0; } .dg-ph.gone { opacity: .5; }
+    .dg-ph-pic { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--surface-offset); }
+    .dg-ph-pic img { width: 100%; height: 100%; object-fit: cover; }
+    .dg-ph-pic .fb-risk-dot { position: absolute; top: 8px; left: 8px; margin: 0; box-shadow: 0 0 0 2px rgba(0,0,0,.45); }
+    .dg-ph-c { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(11,11,13,.72); color: #fff; } .dg-ph-c .nb-ic { width: 13px; height: 13px; }
+    .dg-ph-tag { display: block; width: 100%; min-height: 32px; line-height: 32px; font-size: 13px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    button.dg-ph-tag { min-height: 44px; line-height: 44px; } .dg-ph-tag.add { color: var(--text-muted); font-weight: 500; } .dg-ph-tag.bad { color: var(--error); }
+    .nm-shoot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bg); border-top: 1px solid var(--border); padding: 10px var(--space-4) calc(env(safe-area-inset-bottom) + 12px); }
+    .nm-shoot > div { max-width: 44rem; margin: 0 auto; display: flex; gap: 10px; }
+    #viewFarmbox .nm-shoot .btn { height: 56px; border-radius: 16px; font-size: 16px; font-weight: 650; flex: 1; } #viewFarmbox .nm-shoot .btn.nm-gal { flex: 0 0 56px; padding: 0; }
+    .nm-shoot .nb-ic { width: 22px; height: 22px; }
+
+    /* the place of a photo */
+    .nm-place { margin: var(--space-3) 0; padding: 8px 10px 10px 4px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-2); }
+    .nm-place-h { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-left: 8px; }
+    .nm-place-h b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; } .nm-place-h span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.3; color: var(--text-muted); }
+    .nm-place-h button { min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 600; color: var(--primary); }
+    .nm-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 0 6px; }
+    .nm-step { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 12px; }
+    .nm-step button { width: 44px; height: 44px; font-size: 20px; } .nm-step button:disabled { opacity: .3; } .nm-step span { flex: 1; text-align: center; font-size: 14px; color: var(--text-muted); } .nm-step b { color: var(--text); }
+    .fb-sheet-card { max-height: 94dvh; overflow-y: auto; }
+    /* a photo just taken: a small picture (a tap opens it large), the parts in one line, Save always in sight */
+    .nm-shot { padding-top: var(--space-4); }
+    .nm-shot .dg-img.big { width: 100%; height: 24dvh; max-height: none; object-fit: cover; margin-top: 8px; }
+    .nm-shot .dg-img.big + button { display: none; }
+    .nm-shot .dg-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); } .nm-shot .dg-chips > * { flex: none; }
+    .nm-shot .nm-bay.small { height: 138px; } .nm-shot .nm-bay.small .nm-code { font-size: 11px; }
+    .nm-shot > .fb-actions:last-child { position: sticky; z-index: 2; bottom: calc(-1 * var(--space-6)); margin: var(--space-3) calc(-1 * var(--space-4)) calc(-1 * var(--space-6)); padding: 10px var(--space-4) calc(env(safe-area-inset-bottom) + 14px); background: var(--surface); }
+    .nm-shot > .fb-actions:last-child .fb-btn-primary { flex: 1; min-height: 52px; background: var(--primary); border-color: var(--primary); color: var(--text-inverse); }
   </style>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
@@ -1475,6 +1569,7 @@
   // Line icons, the same drawing as Naked Heart's (console/js/ui.js icon()): 24-unit box, 1.75 stroke, round ends.
   // No emoji in the app (0.11.104). A label names its icon as {i:name}; nbLabel / nbFrag draw it.
   const NB_ICONS = {
+    menu: '<path d="M4 8h16M4 16h11"/>',
     camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3.5"/>',
     qr: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v3M7 13v4h3"/>',
     pin: '<path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
@@ -1559,7 +1654,7 @@
   }
 
   // ─── VERSION CHECK ────────────────────────────────────────
-  const CURRENT_VERSION = '0.11.153';
+  const CURRENT_VERSION = '0.11.154';
   let updateAvailable = false;
 
   let lastSaid = null, notYetAt = 0;
@@ -1762,6 +1857,7 @@
   // Same idea as the console's Settings › Version log (release_note): one line per
   // release, what it changed, in plain words. Add the new release on top with each bump.
   const VERSION_LOG = [
+    ['0.11.154', '2026-12-29', 'The farm map first, and where each photo was taken', 'The app opens on the map of the farm, with the tasks under it. Tap a bay to scout it: each bay says what is still to photograph. FarmBox1 has bays now, with the names of Naked Heart: Bay 1 EBB, Bay 2 NFT and so on. A photo can say where it was taken, if you want: tap the table on the map, then adjust the row and the pole (3B12 is bay 3, row B, 12th pole from the corridor). You can add or change the place later. A trap code stays in metres. Capture, Gallery, the Log, the photo feed, Sync, Send everything now and Settings are in the menu at the top left.'],
     ['0.11.153', '2026-12-28', 'Log: harvest, drain, spray and planting', 'A new page, Log, replaces the paper sheets. Write a harvest by bay and cultivar (kilos, pieces, rejects), a drain reading (EC, pH and ml, in and out), a spray (bays, tanks, products and doses) or a planting row by row. It works with no signal and is sent later. The harvest form warns when a spray still has to wait, and the last spray can be repeated with one tap. Digital scouting offers the drain reading in the bay you are in. You can correct what you wrote yourself.'],
     ['0.11.152', '2026-12-16', 'New trap in Digital scouting', 'Digital scouting, a zone: the trap row ends with + New trap. Type the row (in a zone of tables, the table letter) and the metres from the corridor, choose yellow and blue or yellow only, then photograph the card. The trap gets its code as at FarmLab, for example 2A06, and is placed in its zone and table. FarmBox1 can now capture its traps.'],
     ['0.11.151', '2026-11-21', 'Lighter sync and a cleaner look', 'Photos waiting to be sent no longer slow the phone down. The app opens faster on a weak signal. A gallery photo you discard is never sent. Buttons, fields and cards look cleaner, in the same green.'],
@@ -2241,6 +2337,7 @@ function addDaysYmd(day, n) {
 
 <!-- HEADER -->
 <header>
+  <button class="btn-icon" data-menu aria-label="Open the menu" title="Menu"><i data-ic="menu"></i></button>
   <div class="logo">
     <span class="logo-icon nb-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M100.00,50.00 L99.83,72.14 L99.31,79.12 L98.44,84.05 L97.20,87.89 L95.58,91.00 L93.53,93.53 L91.00,95.58 L87.89,97.20 L84.05,98.44 L79.12,99.31 L72.14,99.83 L50.00,100.00 L27.86,99.83 L20.88,99.31 L15.95,98.44 L12.11,97.20 L9.00,95.58 L6.47,93.53 L4.42,91.00 L2.80,87.89 L1.56,84.05 L0.69,79.12 L0.17,72.14 L0.00,50.00 L0.17,27.86 L0.69,20.88 L1.56,15.95 L2.80,12.11 L4.42,9.00 L6.47,6.47 L9.00,4.42 L12.11,2.80 L15.95,1.56 L20.88,0.69 L27.86,0.17 L50.00,0.00 L72.14,0.17 L79.12,0.69 L84.05,1.56 L87.89,2.80 L91.00,4.42 L93.53,6.47 L95.58,9.00 L97.20,12.11 L98.44,15.95 L99.31,20.88 L99.83,27.86 Z" fill="#788C5D"/><g fill="#FAF9F5" transform="translate(18.00 16.40) scale(2.6667)"><path d="M13.45,21.00 L13.41,20.36 L13.38,19.71 L13.34,19.07 L13.31,18.43 L13.27,17.79 L13.24,17.14 L13.20,16.50 L13.16,15.86 L13.13,15.21 L13.09,14.57 L13.06,13.93 L13.02,13.29 L12.99,12.64 L12.95,12.00 L11.05,12.00 L11.01,12.64 L10.98,13.29 L10.94,13.93 L10.91,14.57 L10.87,15.21 L10.84,15.86 L10.80,16.50 L10.76,17.14 L10.73,17.79 L10.69,18.43 L10.66,19.07 L10.62,19.71 L10.59,20.36 L10.55,21.00 Z"/><circle cx="12.00" cy="21.00" r="1.45"/><circle cx="12.00" cy="12.00" r="0.95"/><path d="M13.30,11.93 L13.15,11.03 L12.92,10.10 L12.59,9.23 L12.16,8.43 L11.65,7.69 L11.06,7.02 L10.39,6.43 L9.65,5.93 L8.85,5.51 L7.99,5.17 L7.07,4.92 L6.10,4.76 L5.07,4.68 L4.01,4.70 L3.99,5.30 L5.01,5.41 L5.94,5.60 L6.79,5.87 L7.56,6.21 L8.24,6.61 L8.85,7.06 L9.36,7.57 L9.79,8.11 L10.14,8.69 L10.42,9.30 L10.61,9.94 L10.72,10.60 L10.75,11.29 L10.70,12.07 Z"/><circle cx="12.00" cy="12.00" r="1.30"/><circle cx="4.00" cy="5.00" r="0.30"/><path d="M3.70,5.02 L3.70,5.88 L3.80,6.73 L3.98,7.56 L4.26,8.36 L4.64,9.12 L5.11,9.84 L5.67,10.50 L6.33,11.10 L7.07,11.64 L7.90,12.10 L8.82,12.48 L9.81,12.78 L10.87,12.99 L11.95,13.10 L12.05,10.90 L11.05,10.92 L10.16,10.86 L9.33,10.73 L8.55,10.52 L7.83,10.25 L7.18,9.91 L6.58,9.50 L6.04,9.03 L5.57,8.50 L5.16,7.91 L4.82,7.26 L4.57,6.56 L4.39,5.80 L4.30,4.98 Z"/><circle cx="4.00" cy="5.00" r="0.30"/><circle cx="12.00" cy="12.00" r="1.10"/><path d="M13.30,10.07 L13.24,9.39 L13.25,8.81 L13.33,8.25 L13.48,7.71 L13.69,7.20 L13.97,6.72 L14.32,6.26 L14.75,5.83 L15.26,5.44 L15.85,5.10 L16.52,4.81 L17.27,4.57 L18.10,4.40 L19.01,4.30 L18.99,3.70 L18.04,3.67 L17.12,3.73 L16.26,3.85 L15.44,4.05 L14.67,4.33 L13.96,4.69 L13.30,5.12 L12.71,5.62 L12.18,6.20 L11.73,6.85 L11.35,7.56 L11.05,8.32 L10.84,9.14 L10.70,9.93 Z"/><circle cx="12.00" cy="10.00" r="1.30"/><circle cx="19.00" cy="4.00" r="0.30"/><path d="M18.70,3.98 L18.62,4.70 L18.46,5.35 L18.24,5.95 L17.95,6.50 L17.60,6.99 L17.20,7.43 L16.74,7.81 L16.23,8.14 L15.66,8.41 L15.04,8.63 L14.37,8.79 L13.64,8.89 L12.85,8.93 L11.96,8.90 L12.04,11.10 L13.02,11.00 L13.97,10.81 L14.86,10.55 L15.67,10.22 L16.40,9.81 L17.06,9.34 L17.64,8.81 L18.13,8.23 L18.53,7.61 L18.85,6.94 L19.08,6.24 L19.23,5.52 L19.30,4.77 L19.30,4.02 Z"/><circle cx="19.00" cy="4.00" r="0.30"/><circle cx="12.00" cy="10.00" r="1.10"/></g></svg></span>
     <span class="logo-words"><span class="logo-text">Naked</span><span class="logo-beta">Brain · <span id="versionDisplay">0.10.0</span></span></span>
@@ -2269,6 +2366,7 @@ function addDaysYmd(day, n) {
      FarmBox mode only (body.src-cloud); the script is in the FarmBox part of the page (galleryOpen). -->
 <section class="app-view" id="viewGallery" aria-label="Gallery">
   <div class="sop-bar">
+    <button class="btn-icon" data-menu aria-label="Open the menu" title="Menu"><i data-ic="menu"></i></button>
     <div class="hdr-title">Gallery</div>
     <button id="gl-sync" class="btn-icon" aria-label="Refresh the gallery" title="Refresh the gallery">⟳</button>
   </div>
@@ -2284,8 +2382,10 @@ function addDaysYmd(day, n) {
 <section class="app-view" id="viewFarmbox" aria-label="Tasks">
   <div class="sop-bar">
     <button id="fb-back" class="btn-icon hidden" aria-label="Back" title="Back">←</button>
+    <button class="btn-icon" id="fb-menu" data-menu aria-label="Open the menu" title="Menu"><i data-ic="menu"></i></button>
     <div id="fb-title" class="hdr-title">Tasks</div>
     <span id="fb-net" class="net-pill hidden">Offline</span>
+    <div id="fb-side" class="fb-side"></div>
     <button id="fb-sendall" class="btn-icon fb-sendall" aria-label="Send everything now: everything on this phone, as it stands" title="Send everything now: everything on this phone, as it stands"><i data-ic="upload"></i> Send all</button>
     <button id="fb-scan" class="btn-icon" aria-label="Scan a batch label" title="Scan a batch label"><i data-ic="qr"></i></button>
     <button id="fb-sync" class="btn-icon" aria-label="Sync now" title="Sync now">⟳</button>
@@ -2308,12 +2408,12 @@ function addDaysYmd(day, n) {
     <!-- my week -->
     <div id="fb-week" class="doc hidden">
       <div id="fb-lastSync" class="fb-lastsync" role="status"></div>
-      <div class="hero"><h1 id="fb-weekTitle">This week</h1><p id="fb-weekSub">Your farm work, day by day.</p></div>
+      <div id="fb-map"></div>
+      <div class="nm-tasks"><h2>Tasks</h2><span id="fb-weekSub"></span><div id="fb-who" class="fb-who"></div></div>
       <div id="fb-clock" class="fb-clock"></div>
-      <div id="fb-who" class="fb-who"></div>
       <div id="fb-next"></div>
       <div id="fb-days"></div>
-      <div id="fb-empty" class="config-hint hidden">Nothing planned yet. Tap ⟳ to sync.</div>
+      <div id="fb-empty" class="config-hint hidden">Nothing planned yet. Sync is in the menu.</div>
       <div class="config-hint" id="fb-foot"></div>
     </div>
 
@@ -3223,7 +3323,8 @@ function freshFormDate() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') freshFormDate(); });
 
-function setAppMode(mode) {
+// stay: the FarmBox part keeps what it shows (the menu opens a page of its own there)
+function setAppMode(mode, stay = false) {
   document.body.classList.remove('mode-sop', 'mode-capture', 'mode-gallery');
   document.body.classList.add('mode-' + mode);
   document.querySelectorAll('.app-tab').forEach(btn => {
@@ -3240,7 +3341,7 @@ function setAppMode(mode) {
       // So does a form of the Log (28 Dec 2026): what is typed in a correction is kept nowhere else.
       let inside = false;
       try { inside = ['fb-run', 'fb-log'].some(id => { const v = document.getElementById(id); return !!v && !v.classList.contains('hidden') && (id !== 'fb-log' || v.dataset.page === 'form'); }); } catch (e) { inside = false; }
-      if (window.fbOpen && !inside) window.fbOpen();
+      if (window.fbOpen && !inside && !stay) window.fbOpen();
     }
     else if (window.sopOpen) window.sopOpen();
   }
@@ -6491,7 +6592,7 @@ window.addEventListener('online', () => syncOutbox());
   const FARM_STORES = ['tasks', 'sops', 'versions', 'steps', 'positions', 'traps', 'task_workers', 'workers'];
   const FARM_KV = ['farm', 'me', 'who', 'cursor', 'synced_at', 'sisters', 'wphotos', 'task_times', 'clock', 'feedback_on',
     'scouting_state', 'ipm_threshold', 'gallery_list', 'dg_counts'];
-  const FARM_KV_PREFIX = ['dg_feed:', 'dg_people:', 'dg_cache:', 'log_board:'];
+  const FARM_KV_PREFIX = ['dg_map:', 'dg_home:', 'dg_feed:', 'dg_people:', 'dg_cache:', 'log_board:'];
   async function forgetFarm() {
     logForget();                                         // the Log's boards and the form open in it (js/cloud/log/store.js)
     for (const st of FARM_STORES) await tx(st, 'readwrite', s => s.clear());
@@ -7180,7 +7281,7 @@ window.addEventListener('online', () => syncOutbox());
 
   function show(name, title, back) {
     views.forEach(v => $(v).classList.toggle('hidden', v !== name));
-    $('title').textContent = title;
+    $('title').textContent = title; barSide(null);
     $('back').classList.toggle('hidden', !back);
     $('back').onclick = back ? () => history.back() : null;
     window.scrollTo(0, 0);
@@ -7194,6 +7295,7 @@ window.addEventListener('online', () => syncOutbox());
   }
 
   window.addEventListener('popstate', async () => {
+    if (menuBack()) return;
     if (!backStack.length) return;   // not ours: let it through
     // Back pressed while Capture is on screen: the checklist or task page open underneath stays as it is. The entry
     // the browser just left is put back, so the history and backStack stay in step and the page's own Back still works.
@@ -7524,7 +7626,9 @@ window.addEventListener('online', () => syncOutbox());
   const posLabel = p => p.position_code || p.label || p.code || p.position_name || p.name || p.position_label || null;
 
   async function loadGroups() {
-    const tasks = (await all('tasks')).filter(t => t.status !== 'cancelled')
+    await homeKept(await dgFarmList());                    // which farm has a map: its zones are called bays
+    const bays = t => ({ ...t, area: bayName(t.farm_id, t.area), zone_name: bayName(t.farm_id, t.zone_name) });
+    const tasks = (await all('tasks')).filter(t => t.status !== 'cancelled').map(bays)
       .map(t => swipeOverlay.has(t.id) ? { ...t, ...swipeOverlay.get(t.id) } : t);
     const byTask = new Map();
     (await all('positions')).forEach(p => {
@@ -7551,7 +7655,7 @@ window.addEventListener('online', () => syncOutbox());
       g.members.push(t);
       const ps = (own && own.length) ? own
         : [{ task_id: t.id, position_code: posLabel(t), quantity: t.quantity, unit: t.unit, minutes: t.estimated_minutes }];
-      ps.forEach(p => g.positions.push({ ...p, task_id: p.task_id || t.id, label: posLabel(p),
+      ps.forEach(p => g.positions.push({ ...p, zone_name: bayName(t.farm_id, p.zone_name), task_id: p.task_id || t.id, label: bayName(t.farm_id, posLabel(p)),
         unit: p.unit || t.unit || null, done: t.status === 'done' }));
       g.minutes += num(t.estimated_minutes);
       g.quantity += num(t.quantity);
@@ -7681,47 +7785,32 @@ window.addEventListener('online', () => syncOutbox());
     const unitOf = t => units.find(u => u.id === t.farm_id) || null;
     let unit = await getKV('unit');
     if (!units.some(u => u.id === unit)) unit = 'all';
+    let us = null;                     // the unit, on the right of the top bar
     if (units.length > 1) {
-      const us = el('select', 'fb-who-sel');
+      us = el('select');
       [['all', 'Both units'], ...units.map(u => [u.id, u.name])]
         .forEach(([v, label]) => { const o = el('option', null, label); o.value = v; us.append(o); });
       us.value = unit;
       us.setAttribute('aria-label', 'Which unit');
       us.onchange = async () => { await setKV('unit', us.value); showWeek(); };
-      whoBox.append(us);
     }
     const mine = t => (unit === 'all' || t.farm_id === unit) &&
       (who === 'all' ? true : who === 'none' ? t.workerIds.size === 0
         : t.workerIds.has(who) || (t.extra && String(t.generation_key || '').includes(':' + who + ':')));
-    // + Extra scouting (0.11.94): anybody, any time, any zone — beside the planned scouting, never instead of it
-    let xb = $('extra');
-    if (!xb) {
-      xb = document.createElement('button'); xb.id = 'fb-extra'; xb.type = 'button'; xb.className = 'btn btn-block fb-extra';
-      // 0.11.132: Digital scouting in its place — the day's live scouting page; no new extra scouting is started
-      nbLabel(xb, '{i:camera} Digital scouting');
-      xb.title = 'The day\'s scouting, live: see and add photos, notes and traps in each zone';
-      xb.onclick = () => openDigital({});
-      whoBox.after(xb);
-      // the Log (28 Dec 2026) beside it: harvest, drain, spray and planting written on the spot
-      const doors = el('div', 'fb-doors'), lb = el('button', 'btn btn-block fb-extra', '{i:clipboard} Log');
-      lb.id = 'fb-logbtn'; lb.type = 'button'; lb.title = 'Write a harvest, a drain reading, a spray or a planting';
-      lb.onclick = () => openLog();
-      xb.replaceWith(doors); doors.append(xb, lb);
-    }
     const weekAgo = addDays(today, -7);
     const past = groups.filter(t => t.planned_date < today && t.planned_date >= weekAgo && mine(t));
     const week = groups.filter(t => t.planned_date >= today && t.planned_date <= horizon && mine(t));
     await refreshSW();   // what a swipe needs to know about each card (0.11.27)
 
-    show('week', 'Tasks', null);
-    $('weekSub').textContent = units.length > 1
-      ? (unit === 'all' ? units.map(u => u.name).join(' + ') : (units.find(u => u.id === unit) || {}).name || '')
-      : farm ? farm.name : 'Your farm work, day by day.';
+    show('week', 'Scouting', null);
+    barSide(us || el('span', null, farm ? farm.name : ''));
+    paintHome().catch(e => console.warn('map', e));
+    homeRead().catch(() => {});
     // "Pull ⟳" was no gesture here, and when it is the person or the unit chosen above that empties the list, a sync brings nothing
     // never synced and no signal (0.11.147): not "nothing planned" — the phone has not loaded the week yet, and says what to do
     let neverSynced = false; try { neverSynced = !(await getKV('synced_at')); } catch (e) { /* as if synced */ }
-    $('empty').textContent = neverSynced && !navigator.onLine ? 'Nothing loaded yet, and no signal. Connect to Wi-Fi or mobile data once, then tap ⟳ — the week loads and stays on this phone.'
-      : who !== 'all' || unit !== 'all' ? 'No tasks for this choice — change it above to see the others.' : 'Nothing planned yet. Tap ⟳ to sync.';
+    $('empty').textContent = neverSynced && !navigator.onLine ? 'Nothing loaded yet, and no signal. Connect to Wi-Fi or mobile data once, then Sync in the menu — the week loads and stays on this phone.'
+      : who !== 'all' || unit !== 'all' ? 'No tasks for this choice — change it above the list to see the others.' : 'Nothing planned yet. Sync is in the menu.';
     $('empty').classList.toggle('hidden', week.length + past.length > 0);
 
     // the task in progress, at the top of the day (0.11.61): a timer left running is hard to miss
@@ -7803,7 +7892,9 @@ window.addEventListener('online', () => syncOutbox());
     }
     const ahead = byDay(week);
     // today: what is closed today folded at the top (0.11.78, owner: "on the top, not at the bottom"), then the open work
-    const todays = ahead.get(today) || [];
+    // the scouting of today is the map above: its zone tasks are not said twice
+    const todays = (ahead.get(today) || []).filter(t => !(homeCovers(t.farm_id) && /^routine:scouting:(?!all:)/.test(String(t.generation_key || ''))));
+    $('weekSub').textContent = openOf(todays).length ? `${openOf(todays).length} left` : '';
     const sec = el('section', 'fb-day');
     sec.append(el('h2', null, todays.length ? `${fmtDay(today)} · ${dayLine(todays, false)}` : fmtDay(today)));
     const shut = todays.filter(t => isClosed(t.status));
@@ -8765,7 +8856,7 @@ window.addEventListener('online', () => syncOutbox());
       LOG.units.forEach(u => { const b = logBtn('fb-btn', u.name, () => { LOG.farmId = u.id; logPaintHome(); }); b.setAttribute('aria-pressed', String(u.id === LOG.farmId)); row.append(b); });
       out.push(row);
     }
-    if (!board) out.push(el('div', 'config-hint', navigator.onLine ? 'The bays and crops are not on this phone yet. Tap ⟳ in a moment.' : 'The bays and crops are not on this phone yet. Connect once, then tap ⟳: after that the Log works without signal.'));
+    if (!board) out.push(el('div', 'config-hint', navigator.onLine ? 'The bays and crops are not on this phone yet. Try again in a moment.' : 'The bays and crops are not on this phone yet. Connect once, then tap ⟳: after that the Log works without signal.'));
     else if (!board.may_write) out.push(el('div', 'config-hint', 'You can read this farm, not write in its log.'));
     else {
       const grid = el('div', 'log-kinds');
@@ -9476,16 +9567,16 @@ window.addEventListener('online', () => syncOutbox());
 
   // ── reading the day ──
   const DG = { day: null, farms: [], data: new Map(), thumbs: new Map(), asked: new Set(), page: null, unitKey: null, timer: null,
-               reqs: [], people: new Map(), reading: false, again: false, token: 0, lastSig: '', unsent: [],
+               home: false, place: null, reqs: [], people: new Map(), reading: false, again: false, token: 0, lastSig: '', unsent: [],
                post: null, threads: new Map(), zoneY: 0, catalog: null,
                // the feed (0.11.134): the answers read, one per farm, sort and period (dgFeedKey); the scroll it was left at
                view: 'zones', feed: { farmId: null, sort: 'attention', days: 7, answers: new Map(), tok: 0, loading: false, failed: null, y: 0, dirty: false } };
   // zones by their number only on scouting (owner, 19 Nov 2026): FarmBox1's zone names carry the system and the crop
-  // since migration 0280 ("Zone 5 · Grow bags · peppers"); here "Zone 5". Only the fields that name a zone, only that shape.
+  // since migration 0280 ("Zone 5 · Grow bags · peppers"); here "Bay 5" (29 Dec 2026, as Naked Heart). Only the fields that name a zone, only that shape.
   const DG_LONG_ZONE = /^(Zone \d+[A-Z]?(?:-\d+)?) · .+$/, DG_ZONE_KEYS = new Set(['name', 'zone', 'zone_name']);
   const dgShort = (v, key) => Array.isArray(v) ? v.map(x => dgShort(x, key))
     : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dgShort(x, k)]))
-    : DG_ZONE_KEYS.has(key) && typeof v === 'string' ? v.replace(DG_LONG_ZONE, '$1') : v;
+    : DG_ZONE_KEYS.has(key) && typeof v === 'string' ? v.replace(DG_LONG_ZONE, (_, z) => z.replace('Zone', 'Bay')) : v;
   const dgRpc = (name, args) => api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(args) }).then(r => dgShort(r));
   const dgOpen = () => !!DG.page && !$('task').classList.contains('hidden') && !!$('task').querySelector(':scope > .dg-page');
   // a page is built aside, with its own marker (another page that paints the view takes it away), then put in place at
@@ -9519,7 +9610,7 @@ window.addEventListener('online', () => syncOutbox());
         if (withReport || !rep || sig !== cur.sig) rep = await dgRpc('scouting_day_light', { p_farm: f.id, p_day: day });
         if (tok !== DG.token) return;
         const fresh = { dg, rep, sig, repSig: rep === cur.rep ? cur.repSig : JSON.stringify(rep?.units || []), at: Date.now(), stale: false };
-        DG.data.set(f.id, fresh);
+        DG.data.set(f.id, fresh); homeKeep(f.id, day, dg);
         if (rep !== cur.rep) dgVoiceAgain(rep, dg.me);
         setKV(key, fresh).catch(() => {});
         dgThumbsFor(f.id, day, tok, rep);          // not awaited: the page is painted first, the pictures fill in
@@ -9653,7 +9744,7 @@ window.addEventListener('online', () => syncOutbox());
     const tok = DG.token;
     DG.farms = await dgFarmList();
     if (!DG.farms.length) { showToast('No farm on this phone yet — sync when there is signal', 'error'); return; }
-    DG.page = 'day';
+    DG.page = 'day'; DG.home = false;
     const box = dgBox();
     box.append(el('div', 'fb-meta', 'Reading the day…'));
     dgSwap(box);
@@ -9667,6 +9758,7 @@ window.addEventListener('online', () => syncOutbox());
         if (u) { await dgPaintDay(); return dgZone(f.id, u.unit_id); }
       }
     }
+    if (ctx.requests) { await dgPaintDay(); return dgRequests(); }
     if (DG.view === 'feed') return dgShowFeed();      // the way it was left last time, while the app stays open
     await dgPaintDay();
   }
@@ -9752,7 +9844,7 @@ window.addEventListener('online', () => syncOutbox());
       if (!D) { box.append(el('div', 'config-hint', navigator.onLine ? 'Could not read this day — try again in a moment.' : 'No signal, and nothing read on this phone for this day yet.')); continue; }
       if (fd.stale) box.append(el('div', 'config-hint', `No signal: as read at ${new Date(fd.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`));
       if (!D.is_today) box.append(el('div', 'config-hint', dgCanFile(D)
-        ? 'A day gone by: open a zone to add its photos from the gallery. ' + (D.may_change_all ? 'You may change or delete its items.' : 'What you add you may change or delete until the end of today.')
+        ? 'A day gone by: open a bay to add its photos from the gallery. ' + (D.may_change_all ? 'You may change or delete its items.' : 'What you add you may change or delete until the end of today.')
         : D.may_change_all ? 'A day gone by: you may still change or delete its items.' : 'A day gone by: to look at only.'));
       for (const u of D.units || []) {
         any = true;
@@ -9773,6 +9865,333 @@ window.addEventListener('online', () => syncOutbox());
     dgSwap(box);
   }
 
+  // ── the farm's map (29 Dec 2026, owner: "put the Naked Heart farm map when opening the digital scouting, the tasks under it") ──
+  // dg_map: the bays with their rows, tables and crops. A farm without tables named by row and pole (FarmLab) has none: its
+  // zones show as plain buttons. Kept in KV dg_map:<farm>, so the map is there without signal.
+  // A place is a row and a pole (one every 2 m from the corridor): bay 3, row B, 12th pole = 3B12 = 24 m. It is sent apart
+  // ({row, pole}), never as a trap's code, whose digits are metres.
+  const MAP = new Map();
+  const HOME = { days: new Map(), at: 0, busy: false, sig: '', kept: false };
+  const MAP_KINDS = {
+    rocket: ['Rocket', 'M8 14V3M8 5.5L5 4M8 5.5l3-1.5M8 8.5L4 7M8 8.5L12 7M8 11.5L5 10M8 11.5l3-1.5', 'rocket'],
+    lettuce: ['Lettuce', 'M8 13.5V6M8 13.5C4 13.5 2 10.5 2.5 7C5.5 7.5 8 10 8 13.5M8 13.5C12 13.5 14 10.5 13.5 7C10.5 7.5 8 10 8 13.5M8 6C6 4.5 6.5 3 8 2C9.5 3 10 4.5 8 6', 'leaf'],
+    spinach: ['Leaves', 'M8 14V6M8 11C4 9.5 3.5 5 8 2C12.5 5 12 9.5 8 11', 'leaf'],
+    herbs: ['Herbs', 'M8 14V6M8 12.5C5 12.5 3.5 10.5 3.5 9C6.5 9 8 10.5 8 12.5M8 9.5C11 9.5 12.5 7.5 12.5 6C9.5 6 8 7.5 8 9.5M8 6C6.3 4.8 6.3 3 8 2C9.7 3 9.7 4.8 8 6', 'herbs'],
+    pepper: ['Peppers', 'M8 5C4 3.8 3 7 4.2 10.5C5 13.5 7 14 8 12.8C9 14 11 13.5 11.8 10.5C13 7 12 3.8 8 5M8 5C8 3.5 8.6 2.5 10 2', 'pepper'],
+    cucumber: ['Cucumber', 'M3.4 12.6C2 11 2.8 9 4.4 7.4L7.4 4.4C9 2.8 11 2 12.6 3.4C14 5 13.2 7 11.6 8.6L8.6 11.6C7 13.2 5 14 3.4 12.6M6.5 9.5v.1M9.5 6.5v.1', 'cucumber'],
+    tomato: ['Tomato', 'M8 5C4.5 4 2.8 6.5 2.8 9C2.8 12 5.3 13.8 8 13.8C10.7 13.8 13.2 12 13.2 9C13.2 6.5 11.5 4 8 5M8 5V2M8 5L5.6 3.4M8 5l2.4-1.6', 'tomato'],
+    strawberry: ['Strawberry', 'M8 5C5 4 3 5.5 3.4 8C4 11.2 6.3 13.4 8 14.2C9.7 13.4 12 11.2 12.6 8C13 5.5 11 4 8 5M8 5V2.4M6.3 8.3v.1M9.7 8.3v.1M8 11v.1', 'strawberry'],
+    micro: ['Microgreens', 'M4 14V9M8 14V6M12 14V9M4 9C2.5 9 2 7.5 2 6.5C3.5 6.5 4 7.5 4 9M8 6C6.5 6 6 4.5 6 3.5C7.5 3.5 8 4.5 8 6M12 9C13.5 9 14 7.5 14 6.5C12.5 6.5 12 7.5 12 9', 'leaf'],
+    other: ['Other', 'M8 14V6M8 9C5 9 4 7 4 5C7 5 8 7 8 9M8 7C11 7 12 5 12 3C9 3 8 5 8 7', 'other'],
+  };
+  // the kind of a crop by its name: the same rules as Naked Heart's planner (console/js/planner/types.js)
+  const MAP_BY_NAME = [[/microgreen/, 'micro'], [/rocket|arugula/, 'rocket'], [/lettuce|escarole|fris[eé]e|radicchio|endive|m[aâ]che/, 'lettuce'], [/pepper|chilli|paprika/, 'pepper'],
+    [/cucumber|courgette/, 'cucumber'], [/tomato/, 'tomato'], [/strawberr/, 'strawberry'], [/chard|spinach|kale|pak choi|tatsoi|mizuna|watercress/, 'spinach']];
+  const mapKind = c => { const n = String(c.name || '').toLowerCase(), m = MAP_BY_NAME.find(([re]) => re.test(n));
+    return m ? m[1] : ({ herbs: 'herbs', microgreens: 'micro', leafy: 'spinach', mixed_leafy: 'spinach' }[c.category] || 'other'); };
+  const pad2 = n => String(n).padStart(2, '0');
+
+  const mapBays = farmId => (MAP.get(farmId) || {}).bays || [];
+  const mapBay = (farmId, id) => mapBays(farmId).find(b => b.zone_id === id || b.zone_id === (dgUnit(farmId, id) || {}).zone_id) || null;
+  // rows from the left standing in the corridor, poles from the far end down to the corridor
+  const bayRows = b => [...new Set([...(b.tables.some(t => t.row && t.pole) ? [] : b.rows || []), ...b.tables.map(t => t.row), ...bayAside(b).map(a => a.row)].filter(Boolean))].sort();
+  const bayAside = b => [].concat(...(b.beside || [])).map(a => { const m = /^\d+([A-Z])(\d+)$/.exec((a && a.code) || ''); return m && { row: m[1], pole: +m[2], aside: a.label || 'No table', crops: [] }; }).filter(Boolean);
+  const BAY_THIRDS = [2, 10, 18];              // vines have no tables: a row is cut in three to tap on
+  function bayCells(b) {
+    const named = b.tables.filter(t => t.row && t.pole);
+    if (named.length) return [...named, ...bayAside(b)];
+    return bayRows(b).flatMap(row => BAY_THIRDS.map(pole => ({ ...(b.tables[0] || { crops: [] }), row, pole })));
+  }
+  // the table a pole falls on: the last one that starts before it, else the row's first
+  function bayCellAt(b, place) {
+    const r = place ? bayCells(b).filter(c => c.row === place.row).sort((x, y) => x.pole - y.pole) : [];
+    return r.filter(c => c.pole <= place.pole).pop() || r[0] || null;
+  }
+  const placeCode = (b, p) => (b && p ? `${b.n}${p.row}${pad2(p.pole)}` : '');
+  const placeOf = code => { const m = /^\d+([A-Z])(\d{1,2})$/.exec(code || ''); return m ? { row: m[1], pole: +m[2] } : null; };
+  const samePlace = (a, b) => (!a && !b) || (!!a && !!b && a.row === b.row && a.pole === b.pole);
+  const cellWord = c => !c ? '' : c.aside || (c.out ? 'Out of service' : (c.crops || []).map(x => x.name).join(' + ')
+    || (c.state === 'empty' ? 'Empty' : 'No crop recorded'));
+  // the bay in one word: how it grows (tables), or what grows in it (one crop for the whole bay)
+  function bayKind(b) {
+    if (b.type === 'ebb_flow') return 'EBB';
+    if (b.type === 'nft') return 'NFT';
+    return [...new Set(b.tables.flatMap(t => t.crops || []).map(c => MAP_KINDS[mapKind(c)][0]))].slice(0, 2).join(', ');
+  }
+  // a cell's colour: its crops side by side
+  function cellPaint(node, c) {
+    const cols = (c.crops || []).map(x => `var(--crop-${MAP_KINDS[mapKind(x)][2]})`);
+    if (!cols.length || c.out) { node.classList.add('none'); return; }
+    node.style.setProperty('--fill', cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols.map((x, i) => `${x} ${100 * i / cols.length}% ${100 * (i + 1) / cols.length}%`).join(', ')})`);
+  }
+  function mapGlyph(c) {
+    const k = (c.crops || [])[0], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', k && !c.out ? MAP_KINDS[mapKind(k)][1] : 'M5.5 8h5'); s.append(p);
+    return s;
+  }
+  // the map of a bay. place: what is selected; counts: photos by table ("B10" → 2); tap(cell)
+  function bayMap(b, { place = null, counts = {}, small = false, tap }) {
+    const rows = bayRows(b), cells = bayCells(b), poles = [...new Set(cells.map(c => c.pole))].sort((x, y) => y - x), on = bayCellAt(b, place);
+    const box = el('div', 'nm-bay' + (small ? ' small' : '') + (rows.length > 6 ? ' many' : ''));
+    box.style.gridTemplateColumns = `22px repeat(${rows.length}, minmax(0, 1fr))`;
+    box.style.gridTemplateRows = `repeat(${poles.length}, minmax(0, 1fr)) 18px`;
+    const put = (n, r, c) => { n.style.gridRow = r; n.style.gridColumn = c; box.append(n); };
+    poles.forEach((p, i) => put(el('span', 'nm-pole', pad2(p)), i + 1, 1));
+    cells.forEach(c => {
+      const code = `${b.n}${c.row}${pad2(c.pole)}`, n = counts[c.row + c.pole] || 0, sel = !!on && on.row === c.row && on.pole === c.pole;
+      const t = el('button', 'nm-cell' + (sel ? ' on' : '')); t.type = 'button';
+      cellPaint(t, c);
+      t.setAttribute('aria-pressed', String(sel));
+      t.setAttribute('aria-label', [code, cellWord(c), n ? `${n} photo${n === 1 ? '' : 's'}` : null].filter(Boolean).join(', '));
+      if (!small) t.append(mapGlyph(c));
+      t.append(el('span', 'nm-code', code));
+      if (n) t.append(el('span', 'nm-n', String(n)));
+      t.onclick = () => tap(c, sel);
+      put(t, poles.indexOf(c.pole) + 1, rows.indexOf(c.row) + 2);
+    });
+    rows.forEach((r, i) => put(el('span', 'nm-row', r), poles.length + 1, i + 2));
+    return box;
+  }
+  // the place of a photo, never required: the map to tap, then the row and the pole one by one. st.place is read and written
+  function placeCard(farmId, b, st) {
+    const box = el('section', 'nm-place'), last = Math.min(99, (MAP.get(farmId) || {}).last || 25), rows = bayRows(b);
+    box.setAttribute('aria-label', 'Place, optional');
+    const set = p => { st.place = p; paint(); };
+    const step = (name, value, less, more) => {
+      const s = el('div', 'nm-step'), a = el('button', null, '−'), z = el('button', null, '+'), w = el('span', null, name + ' ');
+      a.type = z.type = 'button'; a.setAttribute('aria-label', name + ', one less'); z.setAttribute('aria-label', name + ', one more');
+      a.disabled = !less; z.disabled = !more; a.onclick = () => set(less); z.onclick = () => set(more);
+      w.append(el('b', null, value)); s.append(a, w, z);
+      return s;
+    };
+    function paint() {
+      const p = st.place, head = el('div', 'nm-place-h');
+      head.append(el('b', null, p ? placeCode(b, p) : 'Place'),
+        el('span', null, p ? [cellWord(bayCellAt(b, p)), `${p.pole * 2} m from the corridor`].filter(Boolean).join(' · ') : 'Optional: tap where the photo was taken'));
+      if (p) { const x = el('button', null, 'Clear'); x.type = 'button'; x.onclick = () => set(null); head.append(x); }
+      box.replaceChildren(head, bayMap(b, { place: p, small: true, tap: c => set({ row: c.row, pole: c.pole }) }));
+      if (!p) return;
+      const i = rows.indexOf(p.row), at = (row, pole) => (row && pole >= 1 && pole <= last ? { row, pole } : null), steps = el('div', 'nm-steps');
+      steps.append(step('Row', p.row, at(rows[i - 1], p.pole), at(rows[i + 1], p.pole)), step('Pole', pad2(p.pole), at(p.row, p.pole - 1), at(p.row, p.pole + 1)));
+      box.append(steps);
+    }
+    paint();
+    return box;
+  }
+  // the place of a photo already taken
+  function dgPlaceSheet(it, farmId, bay) {
+    const st = { place: placeOf(it.pos_code) }, was = st.place;
+    return dgSheet('Where was it taken?', (card, done) => {
+      const ok = el('button', 'fb-btn fb-btn-primary', 'Save'), no = el('button', 'fb-btn', 'Cancel'), acts = el('div', 'fb-actions'); ok.type = no.type = 'button';
+      ok.onclick = async () => {
+        if (samePlace(st.place, was)) return done(null);
+        await dgQueue({ rpc: 'dg_edit_item', args: { p: { kind: 'observation', id: it.id, place: st.place } }, chain: 'dg:' + it.id,
+                        view: { kind: 'edit', farm_id: farmId, ref_id: it.id, fields: { pos_code: placeCode(bay, st.place) || null } } });
+        done(true);
+      };
+      no.onclick = () => done(null);
+      acts.append(ok, no); card.append(placeCard(farmId, bay, st), acts);
+    });
+  }
+
+  // ── reading it ──
+  async function mapRead(farmId) {
+    const cur = MAP.get(farmId);
+    if (cur && cur.at && Date.now() - cur.at < 600000) return;
+    try {
+      const m = await dgRpc('dg_map', { p_farm: farmId });
+      MAP.set(farmId, { ...m, at: Date.now() });
+      await setKV('dg_map:' + farmId, { ...m, at: 0 });
+    } catch (e) { if (!cur) MAP.set(farmId, { bays: [], at: /PGRST202|404/.test(String((e && e.message) || e)) ? Date.now() : 0 }); }   // no such function yet: plain buttons, as FarmLab
+  }
+  // what this phone read last, before the first call answers
+  async function homeKept(farms) {
+    if (HOME.kept) return;
+    for (const f of farms) {
+      const [m, d] = await Promise.all([getKV('dg_map:' + f.id), getKV('dg_home:' + f.id)]).catch(() => []);
+      if (m && !MAP.has(f.id)) MAP.set(f.id, m);
+      if (d && d.day === todayISO() && !HOME.days.has(f.id)) HOME.days.set(f.id, d);
+    }
+    HOME.kept = farms.length > 0;
+  }
+  const homeDay = farmId => { const d = HOME.days.get(farmId); return d && d.day === todayISO() ? d.dg : null; };
+  // the map (or the zone buttons) stands for the day's scouting tasks of that farm
+  const homeCovers = farmId => ((homeDay(farmId) || {}).units || []).length > 0;
+  function homeKeep(farmId, day, dg) {
+    if (day !== todayISO()) return;
+    HOME.days.set(farmId, { day, dg });
+    setKV('dg_home:' + farmId, { day, dg }).catch(() => {});
+  }
+  const weekOnScreen = () => fbOnScreen() && !$('week').classList.contains('hidden');
+  async function homeRead() {
+    if (HOME.busy || Date.now() - HOME.at < 15000 || !navigator.onLine || !session) return;
+    HOME.busy = true; HOME.at = Date.now();
+    const shape = fs => JSON.stringify(fs.map(f => [homeCovers(f.id), mapBays(f.id).length]));
+    let farms = [], before = '', failed = false;
+    try {
+      farms = await dgFarmList(); before = shape(farms);
+      for (const f of farms) {
+        const day = todayISO();
+        await Promise.all([mapRead(f.id), dgRpc('dg_day', { p_farm: f.id, p_day: day }).then(dg => homeKeep(f.id, day, dg)).catch(() => { failed = true; })]);
+      }
+      if (farms[0]) { try { DG.reqs = (await dgRpc('dg_my_requests', { p_farm: farms[0].id })) || []; } catch (e) { /* kept as it was */ } }
+      try { DG.unsent = await dgUnsentRounds(); } catch (e) { /* kept as it was */ }
+    } finally { HOME.busy = false; if (failed || !farms.length) HOME.at = 0; }      // not read: the next pass asks again
+    if (!weekOnScreen()) return;
+    // the first answer changes the list under the map too (the scouting tasks leave it, zones become bays)
+    if (before !== shape(farms) && !document.querySelector('.fb-sheet, .fb-undo.show')) showWeek(); else paintHome();
+  }
+
+  // what the others photograph shows on the map within a minute, a read that failed is made again
+  setInterval(() => { if (!document.hidden && weekOnScreen()) homeRead().catch(() => {}); }, 60000);
+
+  // ── names: "Zone 3" of a farm with a map is Bay 3 on the phone, "Zone 3A02" the table 3A02 (as Naked Heart) ──
+  const bayName = (farmId, s) => typeof s !== 'string' || !mapBays(farmId).length ? s
+    : s.replace(/\bZone (\d+[A-Z]\d{2})\b/g, '$1').replace(/\bZone (\d+)( · .*)?$/, 'Bay $1').replace(/\bZone (\d+)\b(?!-)/g, 'Bay $1');
+
+  // ── the start page: the map of each unit, over the tasks ──
+  function homeFoot(u) {
+    const cs = dgCounters(u), due = cs.filter(c => c.target > 0 && c.due !== false), n = cs.reduce((a, c) => a + c.done, 0);
+    const got = due.reduce((a, c) => a + Math.min(c.done, c.target), 0), of = due.reduce((a, c) => a + c.target, 0);
+    return got >= of ? (n ? ['ok', `✓ ${n}`] : ['', of ? 'To do' : '–']) : n ? ['part', `${got} of ${of}`] : ['', 'To do'];
+  }
+  async function paintHome() {
+    const box = $('map'), farms = await dgFarmList(), unit = await getKV('unit').catch(() => null), today = todayISO();
+    await homeKept(farms);
+    const shown = farms.some(f => f.id === unit) ? farms.filter(f => f.id === unit) : farms;
+    let views = []; try { views = (await all('outbox')).filter(r => !r.dead && r.payload && r.payload.__dg && r.payload.view && r.payload.day === today).map(r => r.payload.view); } catch (e) { views = []; }
+    const out = [];
+    for (const f of shown) {
+      const units = (homeDay(f.id) || {}).units || [], bays = mapBays(f.id), used = new Set();
+      const tile = (name, kind, u, b) => {
+        const t = el('button', 'nm-tile'); t.type = 'button';
+        const now = u && dgWithPending(u, views.filter(v => v.farm_id === f.id && v.unit_id === u.unit_id)), [cls, word] = now ? homeFoot(now) : ['', '–'];
+        const h = el('span', 'nm-tile-h'); h.append(el('b', null, name)); if (kind) h.append(el('small', null, kind));
+        t.append(h);
+        if (b) {
+          const g = el('span', 'nm-mini'), rows = bayRows(b), vine = !b.tables.some(x => x.row && x.pole), cells = bayCells(b).filter(c => !vine || c.pole === 2);
+          const poles = [...new Set(cells.map(c => c.pole))].sort((x, y) => y - x);
+          g.style.gridTemplateColumns = `repeat(${rows.length}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${poles.length}, minmax(0, 1fr))`;
+          cells.forEach(c => { const i = el('i'); cellPaint(i, c); i.style.gridRow = poles.indexOf(c.pole) + 1; i.style.gridColumn = rows.indexOf(c.row) + 1; g.append(i); });
+          t.append(g);
+        }
+        t.append(el('span', 'nm-foot ' + cls, word));
+        t.setAttribute('aria-label', [name, kind, word === '–' ? null : word].filter(Boolean).join(', '));
+        t.disabled = !u;
+        t.onclick = () => openBay(f.id, u.unit_id);
+        return t;
+      };
+      if (!units.length && !bays.length) {
+        out.push(el('div', 'config-hint', navigator.onLine ? 'Reading the map…' : 'No signal, and the map was not read today on this phone.'));
+        continue;
+      }
+      const card = el('section', 'nm-card'); card.setAttribute('aria-label', 'Map of ' + f.name);
+      if (shown.length > 1) card.append(el('div', 'nm-farm', f.name));
+      for (let i = 0; i < bays.length; i += 4) {
+        const line = el('div', 'nm-line');
+        bays.slice(i, i + 4).forEach(b => {
+          const u = units.find(x => x.zone_id === b.zone_id || x.unit_id === b.zone_id); if (u) used.add(u.unit_id);
+          line.append(tile('Bay ' + b.n, bayKind(b), u, b));
+        });
+        card.append(line, el('div', 'nm-corridor', 'Corridor'));
+      }
+      const rest = units.filter(u => !used.has(u.unit_id));
+      if (rest.length) { const line = el('div', 'nm-line'); rest.forEach(u => line.append(tile(u.name || 'Zone', '', u, null))); card.append(line); }
+      out.push(card);
+    }
+    if (DG.unsent.length) out.push(dgUnsentBox(DG.unsent));
+    if (DG.reqs.length) {
+      const rq = el('button', 'btn btn-block dg-reqs', `{i:message} ${DG.reqs.length} photo${DG.reqs.length === 1 ? '' : 's'} waiting for your opinion`);
+      rq.onclick = () => openDigital({ requests: true });
+      out.push(rq);
+    }
+    const sig = out.map(x => x.outerHTML).join('');
+    if (sig !== HOME.sig || !box.firstChild) { HOME.sig = sig; box.replaceChildren(...out); }      // nothing moved: no flicker
+  }
+
+  // ── a bay, from the map: painted at once from what was read last, then read again; Back is the map ──
+  let bayOpening = false;
+  async function openBay(farmId, unitId) {
+    if (bayOpening) return;                    // a double tap opens it once
+    bayOpening = true;
+    try { await openBayNow(farmId, unitId); } finally { bayOpening = false; }
+  }
+  async function openBayNow(farmId, unitId) {
+    dgPrune();
+    const today = todayISO();
+    if (DG.day !== today) dgSetDay(today);
+    const tok = DG.token;
+    DG.farms = await dgFarmList();
+    if (!(DG.data.get(farmId) || {}).dg) {
+      const k = await getKV(`dg_cache:${farmId}:${today}`).catch(() => null), dg = homeDay(farmId);
+      if (k || dg) DG.data.set(farmId, { rep: null, sig: null, at: Date.now(), ...(k || {}), dg: dg || k.dg, stale: false });
+    }
+    if (tok !== DG.token) return;
+    DG.home = true; DG.view = 'zones'; DG.page = 'zone'; DG.post = null; DG.place = null; DG.unitKey = { farmId, unitId }; DG.lastSig = '';
+    await dgPaintZone();
+    show('task', 'Bay', () => dgLeaveZone());
+    dgZoneBar();
+    dgTick();
+    dgRefresh(true).catch(() => {});
+  }
+  // the top bar of a bay: its name and how many photos it has today
+  function dgZoneBar() {
+    const { farmId, unitId } = DG.unitKey || {}, u = dgUnit(farmId, unitId), b = mapBay(farmId, unitId);
+    if (DG.page !== 'zone') return;
+    const t = $('title'); t.textContent = b ? 'Bay ' + b.n : (u && u.name) || 'Zone';
+    if (b && bayKind(b)) t.append(' ', el('small', null, bayKind(b)));
+    const n = ((dgRepUnit(farmId, unitId) || {}).photos || []).length;
+    barSide(el('span', null, [DG.day === todayISO() ? null : fmtDay(DG.day), `${n} photo${n === 1 ? '' : 's'}`].filter(Boolean).join(' · ')));
+  }
+  // the map of the open bay: a tap chooses the place of the next photo, a second tap lets it go
+  function dgBayMap(bay, ru, pend, pendHere, canFile) {
+    const box = el('section', 'nm-map'), counts = {}; box.setAttribute('aria-label', 'Map of the bay');
+    const add = code => { const c = bayCellAt(bay, placeOf(code)); if (c) counts[c.row + c.pole] = (counts[c.row + c.pole] || 0) + 1; };
+    ((ru && ru.photos) || []).forEach(p => add(dgEdited(p, pend.filter(r => r.payload.view.ref_id === p.id)).it.pos_code));
+    pendHere.forEach(r => { if (r.payload.view.kind === 'photo') add(r.payload.view.pos_code); });
+    box.append(bayMap(bay, { place: DG.place, counts, tap: (c, on) => { if (!canFile) return; DG.place = on ? null : { row: c.row, pole: c.pole }; dgPaintZone(); } }), el('div', 'nm-corridor', 'Corridor'));
+    return box;
+  }
+  // the camera and the phone's gallery, always under the thumb; a day gone by: the gallery only
+  function dgShootBar(farmId, u, ru, bay, canAdd) {
+    const bar = el('div', 'nm-shoot'), row = el('div'), at = bay && DG.place ? ' at ' + placeCode(bay, DG.place) : '';
+    const gal = el('button', 'btn' + (canAdd ? ' nm-gal' : ' btn-primary'), canAdd ? '{i:image}' : '{i:image} Photos from the gallery' + at);
+    gal.type = 'button'; gal.setAttribute('aria-label', 'Add photos from the phone gallery'); gal.onclick = () => dgAddFromGallery(farmId, u, ru);
+    row.append(gal);
+    if (canAdd) { const cam = el('button', 'btn btn-primary', '{i:camera} ' + (at ? 'Photo' + at : 'Take a photo')); cam.type = 'button'; cam.onclick = () => dgAddPhoto(farmId, u, ru); row.append(cam); }
+    bar.append(row);
+    return bar;
+  }
+  const RISK_ORDER = ['red', 'orange', 'yellow', 'green'];
+  // a photo in the bay's grid: the picture (a tap opens it with its comments) and its place under it
+  function dgPhotoTile(p, farmId, D, pend, bay) {
+    const mine = pend.filter(r => r.payload.view.ref_id === p.id), { it, removing, edit } = dgEdited(p, mine);
+    const box = el('div', 'dg-ph' + (removing ? ' gone' : '')), pic = el('button', 'dg-ph-pic'), img = el('img'); box.dataset.ref = p.id;
+    img.alt = ''; img.dataset.thumb = p.id; { const t = dgThumb(p.id, p.photo_data); if (t) img.src = t; }
+    pic.type = 'button'; pic.append(img); pic.disabled = removing;
+    pic.setAttribute('aria-label', [dgItemTitle('observation', it, p), it.pos_code, p.by ? firstName(p.by) : null, dgHm(p.taken_at)].filter(Boolean).join(', '));
+    const lv = RISK_ORDER.find(x => x === noteLevelOf(it) || dgAiChips('observation', p).some(c => c.level === x));
+    if (lv) pic.append(el('span', 'fb-risk-dot ' + lv));
+    const s = dgSocialText(dgSocialWith(p.social, dgPendReact(mine, 'ai', null), dgPendNotes(mine)));
+    if (s) pic.append(el('span', 'dg-ph-c', '{i:message}'));
+    pic.onclick = () => dgOpenPost(p.id, 'zone');
+    const word = removing ? 'Deleting' : Object.keys(edit).length && !('pos_code' in edit) ? 'Sending' : it.pos_code;
+    let tag;
+    if (bay && !removing && dgMayChange(p, D)) {
+      tag = el('button', 'dg-ph-tag' + (word ? '' : ' add'), word || '+ Place'); tag.type = 'button';
+      tag.setAttribute('aria-label', it.pos_code ? `Place ${it.pos_code}: change it` : 'Say where it was taken');
+      tag.onclick = () => dgPlaceSheet(it, farmId, bay);
+    } else tag = el('span', 'dg-ph-tag', word || dgHm(p.taken_at));
+    box.append(pic, tag);
+    return box;
+  }
+  function dgPendingTile(r) {
+    const v = r.payload.view, box = el('div', 'dg-ph'), pic = el('span', 'dg-ph-pic'), img = el('img'); img.alt = ''; if (v.thumb) img.src = v.thumb;
+    pic.append(img); box.append(pic, el('span', 'dg-ph-tag' + (r.dead ? ' bad' : ''), r.dead ? 'Not sent' : [v.pos_code, 'sending'].filter(Boolean).join(' · ')));
+    if (r.dead) box.title = String(r.error || '');
+    return box;
+  }
   // ── the feed (0.11.134): the farm's photos and trap readings of the last 7 or 30 days as posts, in the server's order
   // (dg_feed), 20 a page; a tap opens the post, Back comes here at the same place ──
   const dgFeedFarm = () => (DG.feed.farmId && DG.farms.some(f => f.id === DG.feed.farmId) ? DG.feed.farmId : (DG.farms[0] || {}).id || null);
@@ -9941,20 +10360,22 @@ window.addEventListener('online', () => syncOutbox());
   // ── a zone ──
   async function dgZone(farmId, unitId) {
     // the trap photos start folded in each zone opened (they stay as left while the page is read again)
-    DG.page = 'zone'; DG.unitKey = { farmId, unitId }; DG.post = null;
+    DG.page = 'zone'; DG.unitKey = { farmId, unitId }; DG.post = null; DG.place = null;
     await dgPaintZone();
     const u = dgUnit(farmId, unitId);
     // Back with something still missing (today): said first — Stay keeps the page
     show('task', u?.name || 'Zone', () => dgLeaveZone());
+    dgZoneBar();
   }
   async function dgLeaveZone() {
+    if (DG.home) return dgClose();              // opened from the map, which says what is missing in each bay
     const { farmId, unitId } = DG.unitKey || {};
     const D = dgFarmData(farmId).dg;
     const views = (await dgPending()).filter(r => !r.dead && r.payload.view.farm_id === farmId && r.payload.view.unit_id === unitId).map(r => r.payload.view);
     const u = dgWithPending(dgUnit(farmId, unitId), views);
     const miss = D && D.is_today && u ? dgMissing(u).text : '';
     // back on the day: the phone's step back is already taken, its entry (Back = leave Digital scouting) stays
-    const go = async () => { DG.page = 'day'; DG.unitKey = null; $('title').textContent = 'Digital scouting'; await dgPaintDay(); window.scrollTo(0, 0); };
+    const go = async () => { DG.page = 'day'; DG.unitKey = null; $('title').textContent = 'Digital scouting'; barSide(null); await dgPaintDay(); window.scrollTo(0, 0); };
     if (!miss) return go();
     const sheet = el('div', 'fb-sheet'), card = el('div', 'fb-sheet-card');
     card.append(el('h3', null, 'Leave this zone?'), el('div', 'fb-meta', miss));
@@ -9978,30 +10399,17 @@ window.addEventListener('online', () => syncOutbox());
     if (!D || !u) { box.append(el('div', 'config-hint', 'This zone could not be read.')); dgSwap(box); return; }
     const pend = (await dgPending()).filter(r => r.payload.view.farm_id === farmId);
     const pendHere = pend.filter(r => r.payload.view.unit_id === unitId);
-    const hero = el('div', 'hero');
-    hero.append(el('h1', null, u.name || 'Zone'), el('p', null, fmtDay(DG.day) + (fd.stale ? ' · no signal, as read before' : '')));
-    box.append(hero);
+    dgZoneBar();
+    if (fd.stale) box.append(el('div', 'config-hint', 'No signal: as read before.'));
+    const bay = mapBay(farmId, unitId), canAdd = dgCanAdd(D), canFile = dgCanFile(D);
+    if (bay) box.append(dgBayMap(bay, ru, pend, pendHere, canFile));
     if (u.task_id && DG.unsent.some(x => x.key === 'srv:' + u.task_id)) box.append(dgUnsentBox(DG.unsent.filter(x => x.key === 'srv:' + u.task_id)));
     const adds = pendHere.filter(r => !r.dead && ['photo', 'trap'].includes(r.payload.view.kind)).length;
     const uNow = dgWithPending(u, pendHere.filter(r => !r.dead).map(r => r.payload.view));    // as it will be once sent
     box.append(dgCounterLine(uNow, adds ? `${adds} sending` : ''));
     const miss = dgMissing(uNow).text;
-    if (miss && D.is_today) box.append(el('div', 'fb-meta dg-missline', miss));
     // the walk of this zone is finished: its drain reading, when it drains and has none today (28 Dec 2026)
     if (!miss && D.is_today && dgCounters(uNow).some(c => c.done > 0)) { const offer = await logDrainOffer(farmId, u.zone_id || u.unit_id); if (offer) box.append(offer); }
-    const canAdd = dgCanAdd(D), canFile = dgCanFile(D);
-    if (canAdd) {
-      const add = el('button', 'btn btn-primary btn-lg btn-block', '{i:camera} Add a photo');
-      add.onclick = () => dgAddPhoto(farmId, u, ru);
-      box.append(add);
-    }
-    // after the walk: photos from the phone's gallery, several at once, each into the day it was taken (0.11.150)
-    if (canFile) {
-      const gal = el('button', 'btn btn-block' + (canAdd ? '' : ' btn-primary btn-lg'), '{i:image} Add photos from the gallery');
-      gal.onclick = () => dgAddFromGallery(farmId, u, ru);
-      box.append(gal);
-    }
-
     // the traps of the unit: one row of chips, nothing under them (owner 22 Oct 2026: "remove the traps collapsed line,
     // traps pics could be added and seen by clicking on the trap id … remove the double colour trap dot, just a yellow
     // and blue dots and the dots trap box will change from red to green when both pics are collected, remove also the 6
@@ -10059,9 +10467,11 @@ window.addEventListener('online', () => syncOutbox());
       const items = bySec(sec), waiting = pPend.filter(r => (r.payload.view.section === 'growth') === (sec === 'growth'));
       if (!items.length && !waiting.length) continue;
       box.append(el('div', 'fb-sec dg-h', `${label} · ${items.length + waiting.length}`));
-      waiting.forEach(r => box.append(dgPendingCard(r)));
-      items.forEach(p => box.append(dgItemCard('observation', p, farmId, D, pend)));
+      const grid = el('div', 'dg-grid');
+      grid.append(...waiting.map(dgPendingTile), ...items.map(p => dgPhotoTile(p, farmId, D, pend, bay)));
+      box.append(grid);
     }
+    if (canFile) box.append(dgShootBar(farmId, u, ru, bay, canAdd));
     if (!photos.length && !traps.length && !pPend.length && !tPend.length) box.append(el('div', 'config-hint', canAdd ? 'Nothing yet today: add a photo or tap a trap.' : canFile ? 'Nothing on this day yet: add its photos from the gallery, or tap a trap.' : 'Nothing on this day.'));
     dgSwap(box);
   }
@@ -10153,7 +10563,7 @@ window.addEventListener('online', () => syncOutbox());
     const removing = mine.some(r => r.payload.view.kind === 'remove');
     const edit = mine.filter(r => r.payload.view.kind === 'edit').map(r => r.payload.view.fields || {}).reduce((a, x) => ({ ...a, ...x }), {});
     const it = { ...p, ...('section' in edit ? { section: edit.section } : {}), ...('part' in edit ? { part: edit.part } : {}),
-                 ...('note' in edit ? { note: edit.note, note_level: edit.note_level } : {}), ...('total' in edit ? { total: edit.total, corrected: true } : {}) };
+                 ...('pos_code' in edit ? { pos_code: edit.pos_code } : {}), ...('note' in edit ? { note: edit.note, note_level: edit.note_level } : {}), ...('total' in edit ? { total: edit.total, corrected: true } : {}) };
     return { it, removing, edit };
   }
   const dgPendNotes = mine => mine.filter(x => x.payload.view.kind === 'note' && !x.dead).length;
@@ -10328,8 +10738,7 @@ window.addEventListener('online', () => syncOutbox());
     }
     DG.page = 'zone';
     await dgPaintZone();
-    const u = DG.unitKey ? dgUnit(DG.unitKey.farmId, DG.unitKey.unitId) : null;
-    $('title').textContent = u?.name || 'Zone';
+    dgZoneBar();
     window.scrollTo(0, DG.zoneY || 0);
   }
   // the conversation of the post (dg_photo_thread): kept as read last when there is no signal
@@ -10398,7 +10807,7 @@ window.addEventListener('online', () => syncOutbox());
     const what = kind === 'trap' ? [`Trap ${shortCode(it.code)}`, it.side].filter(Boolean).join(' · ')
                                  : [noSection ? null : it.section === 'growth' ? 'Growth' : 'Plant health', dgPartWord(it.part)].filter(Boolean).join(' · ');
     const head = el('div', 'dg-post-head');
-    head.append(el('b', null, [p.by ? firstName(p.by) : null, zone, what, dgWhen(p.taken_at)].filter(Boolean).join(' · ')));
+    head.append(el('b', null, [p.by ? firstName(p.by) : null, kind === 'observation' && it.pos_code ? it.pos_code : zone, what, dgWhen(p.taken_at)].filter(Boolean).join(' · ')));
     const more = kind === 'trap' ? [dgTrapFigure(it), p.reference ? 'reference photo' : null]
                                  : [(it.measures || []).map(m => `${m.what} ${m.mm} mm`).join(', ') || null];
     more.push(removing ? 'deleting — sending' : Object.keys(edit).length ? 'change sending' : null);
@@ -10420,7 +10829,7 @@ window.addEventListener('online', () => syncOutbox());
                                       view: { kind: 'edit', farm_id: farmId, ref_id: p.id, fields: { section: to } } });
           acts.append(sw);
         }
-        const ch = el('button', 'fb-btn', '{i:pencil} Change'); ch.type = 'button'; ch.onclick = () => dgChangeSheet(kind, it, farmId);
+        const ch = el('button', 'fb-btn', '{i:pencil} Change'); ch.type = 'button'; ch.onclick = () => dgChangeSheet(kind, it, farmId, kind === 'observation' && 'pos_code' in it ? mapBay(farmId, f.unitId) : null);   // a feed post does not say its place
         const del = el('button', 'fb-link', 'Delete'); del.type = 'button';
         del.onclick = async () => {
           if (!await askSheet({ title: kind === 'trap' ? 'Delete this trap photo?' : 'Delete this photo?', text: 'It goes to Removed photos.', yes: 'Delete photo', no: 'Keep it', danger: true })) return;   // 0.11.147: askSheet
@@ -10987,13 +11396,16 @@ window.addEventListener('online', () => syncOutbox());
     const files = await dgPickFile(true);
     if (!files.length) return;
     let saved = 0, left = 0, old = 0;
+    const at = DG.place;                       // each one starts from the place chosen on the map, not from the photo before
     const elsewhere = new Set();
     for (let i = 0; i < files.length; i++) {
+      DG.place = at;
       const out = await dgFilePhoto(farmId, u, ru, files[i], files.length > 1 ? `${i + 1} of ${files.length}` : '');
       if (out === 'stop') { left += files.length - i; break; }
       if (out === 'saved') { saved++; if (files[i].__day && files[i].__day !== DG.day) elsewhere.add(files[i].__day); }
       else if (out === 'old') old++; else left++;
     }
+    if (files.length > 1) { DG.place = at; if (DG.page === 'zone' && dgOpen()) await dgPaintZone(); }
     if (files.length === 1 && saved === 0) return;        // one photo: its own toast was enough (old, unreadable) or none wanted
     const words = [saved ? `${saved} saved` : null, elsewhere.size ? 'some in the report of ' + [...elsewhere].sort().map(fmtDay).join(', ') : null,
                    left ? `${left} left out` : null, old ? `${old} older than ${DG_BACK_DAYS} days, not added` : null].filter(Boolean).join(' · ');
@@ -11005,7 +11417,7 @@ window.addEventListener('online', () => syncOutbox());
     if (w.old) { if (!of) showToast(dgTooOld(w.old), 'error'); return 'old'; }
     let big;
     try { big = await shrinkPhoto(f, FULL_PX, null); } catch (e) { showToast('That photo could not be read' + (of ? '' : ' — try again'), 'error'); return 'error'; }
-    const p = { taken_at: w.at, full_w: big.canvas.width, full_h: big.canvas.height, measures: [], note: '', note_level: null };
+    const p = { taken_at: w.at, place: DG.place, full_w: big.canvas.width, full_h: big.canvas.height, measures: [], note: '', note_level: null };
     p.thumb = shrinkCanvas(big.canvas, 640, 0.6);
     p.full = await new Promise(res => big.canvas.toBlob(res, 'image/jpeg', FULL_Q));
     const c1600 = scaleCanvas(big.canvas, 1600), cw = c1600.width;
@@ -11021,17 +11433,19 @@ window.addEventListener('online', () => syncOutbox());
       p.scale_source = 'marker'; p.scale_quad = m.quad; p.section = 'growth';
       await new Promise(res => measurePhoto(p, res));
     } else p.section = 'health';
-    const crops = (ru?.crops || []);
+    const crops = (ru?.crops || []), bay = mapBay(farmId, u.unit_id);
     p.part = p.section === 'growth' ? (crops.length && crops.every(c => HEAD_RE.test(c.name || '')) ? 'head' : 'fruit') : 'leaf';
     const title = (p.section === 'growth' ? 'Growth photo' : 'Plant health photo') + (of ? ' · ' + of : '');
     const ok = await dgSheet(title, (card, done) => {
       const img = el('img', 'dg-img big'); img.src = p.thumb; img.alt = '';
       img.onclick = () => photoViewer(p.full, { title });
+      card.classList.add('nm-shot');                 // the picture, the place and Save on one screen (29 Dec 2026)
       card.append(img, dgZoomButton(() => img.onclick()));
       { const wl = dgWhenLine(w); if (wl) card.append(wl); }
       if (p.section === 'growth') card.append(el('div', 'fb-meta', p.measures.length ? 'Sizes: ' + p.measures.map(x => `${x.what} ${x.mm} mm`).join(', ') : 'The scale card is in the picture: it goes in Growth.'));
-      else card.append(el('div', 'fb-meta', m && m.error ? 'The scale card reader is not on this phone yet (it needs signal once): it goes in Plant health.' : 'No scale card in the picture: it goes in Plant health.'));
+      else if (m && m.error) card.append(el('div', 'fb-meta', 'The scale card reader is not on this phone yet (it needs signal once): it goes in Plant health.'));
       card.append(dgChips(p.section === 'growth' ? GROWTH_PARTS : PARTS, () => p.part, v => { p.part = v; }));
+      if (bay) card.append(placeCard(farmId, bay, p));
       const note = el('input', 'fb-note'); note.type = 'text'; note.placeholder = 'Note (optional): what you see';
       const row = el('div', 'fb-note-row'); row.append(note, riskMenu(p, note, () => {}));
       card.append(row);
@@ -11045,6 +11459,7 @@ window.addEventListener('online', () => syncOutbox());
     });
     if (ok !== 'saved') return ok || 'left';
     try { f.__day = w.day; } catch (e) { /* a File that takes no property: the toast just says less */ }
+    DG.place = p.place;                      // the next photo starts from here: the button says so
     const day = w.day, cref = uuid(), path = dgPath(farmId, day, 'scout', cref);
     const crop = crops.length === 1 ? crops[0].id : null;
     const level = noteLevelOf(p);
@@ -11052,9 +11467,9 @@ window.addEventListener('online', () => syncOutbox());
       rpc: 'dg_add_photo',
       args: { p: { farm_id: farmId, client_ref: cref, zone_id: u.zone_id, system_id: u.system_id || null, photo_path: path, photo_data: p.thumb,
                    taken_at: p.taken_at, part: p.part, measures: p.measures, px_per_mm: p.px_per_mm ?? null, crop_id: crop,
-                   note: String(p.note || '').trim() || null, note_level: level, ...(p.section === 'growth' ? { section: 'growth' } : {}) } },
+                   note: String(p.note || '').trim() || null, note_level: level, ...(p.section === 'growth' ? { section: 'growth' } : {}), ...(bay && p.place ? { place: p.place } : {}) } },
       uploads: [{ path, blob: p.full, type: 'image/jpeg' }], chain: 'dg:' + cref,
-      view: { kind: 'photo', farm_id: farmId, unit_id: u.unit_id, section: p.section, part: p.part, thumb: p.thumb, note: String(p.note || '').trim(), note_level: level },
+      view: { kind: 'photo', farm_id: farmId, unit_id: u.unit_id, section: p.section, part: p.part, thumb: p.thumb, note: String(p.note || '').trim(), note_level: level, pos_code: placeCode(bay, p.place) || null },
       day
     });
     return 'saved';
@@ -11184,7 +11599,7 @@ window.addEventListener('online', () => syncOutbox());
   // open, so the trap cannot land on another; the server makes it from the code at its first photo (dg_read_trap with no
   // trap_id → record_trap_readings → position_from_code, which finds FarmBox1's table from 2A06), and the second side
   // finds it by the same code. A code already on the row opens that trap.
-  const dgZoneNo = u => { const m = /^Zone\s+(\d+)(?:\.(\d+))?(?:\s+·.*)?$/i.exec(String(u?.name || '').trim()); return m ? m[1] + (m[2] || '') : null; };
+  const dgZoneNo = u => { const m = /^(?:Zone|Bay)\s+(\d+)(?:\.(\d+))?(?:\s+·.*)?$/i.exec(String(u?.name || '').trim()); return m ? m[1] + (m[2] || '') : null; };
   async function dgNewTrap(farmId, u, ru, fromGallery = false) {
     const n = dgZoneNo(u);
     if (!n) return;
@@ -11488,11 +11903,11 @@ window.addEventListener('online', () => syncOutbox());
     return row;
   }
   // a change by who may: a photo's part and note (its section by the switch); a trap reading's count and note
-  function dgChangeSheet(kind, it, farmId) {
+  function dgChangeSheet(kind, it, farmId, bay = null) {
     // a trap the AI is still counting, or could not count: no number shown — one typed is the person's own, none
     // leaves it as it is
     const blank = kind === 'trap' && (dgCounting(it) || dgNeedsCount(it) || it.total == null);
-    const o = { note: it.note || '', note_level: it.note_level || null, part: it.part, total: blank ? null : it.total };
+    const o = { note: it.note || '', note_level: it.note_level || null, part: it.part, place: placeOf(it.pos_code), total: blank ? null : it.total };
     return dgSheet('Change', (card, done) => {
       let cnt = null;
       if (kind === 'observation') card.append(dgChips(it.section === 'growth' ? GROWTH_PARTS : PARTS, () => o.part, v => { o.part = v; }));
@@ -11501,6 +11916,7 @@ window.addEventListener('online', () => syncOutbox());
         if (blank) cnt.placeholder = dgCounting(it) ? 'counting…' : 'needs a count';
         const r = el('div', 'fb-actions'); r.append(el('span', null, 'Insects'), cnt); card.append(r);
       }
+      if (bay) card.append(placeCard(farmId, bay, o));
       const note = el('input', 'fb-note'); note.type = 'text'; note.value = o.note; note.placeholder = 'Note (optional)';
       const row = el('div', 'fb-note-row'); row.append(note, riskMenu(o, note, () => {}));
       card.append(row);
@@ -11515,9 +11931,10 @@ window.addEventListener('online', () => syncOutbox());
           if (isNaN(n) || n < 0) { showToast('Type the number of insects', 'error'); return; }
           if (n !== it.total || blank) fields.total = n;
         }
-        if (!Object.keys(fields).length) { done(null); return; }
-        await dgQueue({ rpc: 'dg_edit_item', args: { p: { kind, id: it.id, ...fields } }, chain: 'dg:' + it.id,
-                        view: { kind: 'edit', farm_id: farmId, ref_id: it.id, fields } });
+        const moved = bay && !samePlace(o.place, placeOf(it.pos_code)), place = moved ? { place: o.place } : {};
+        if (!Object.keys(fields).length && !moved) { done(null); return; }
+        await dgQueue({ rpc: 'dg_edit_item', args: { p: { kind, id: it.id, ...fields, ...place } }, chain: 'dg:' + it.id,
+                        view: { kind: 'edit', farm_id: farmId, ref_id: it.id, fields: { ...fields, ...(moved ? { pos_code: placeCode(bay, o.place) || null } : {}) } } });
         done(true);
       };
       no.onclick = () => done(null);
@@ -14850,6 +15267,65 @@ window.addEventListener('online', () => syncOutbox());
   addEventListener('online', () => { glSoon(); if (document.body.classList.contains('mode-gallery')) glLoadFarm(false); });
   addEventListener('offline', () => glSoon());
 
+  // ── the menu (29 Dec 2026, owner: "hide the capture / gallery pages with a hamburger menu in the top bar") ──
+  // On the start page, in Capture and in the Gallery; every other page has its Back there.
+  const barSide = node => { const s = $('side'); if (s) s.replaceChildren(...(node ? [node] : [])); };
+  function menuGo(fn, home = false) {
+    // a checklist or a form of the Log left open under Capture stays open: it is finished or left first
+    const inside = ['run', 'log'].some(v => !$(v).classList.contains('hidden') && (v !== 'log' || $(v).dataset.page === 'form'));
+    const here = fbOnScreen();
+    setAppMode('sop', !inside);
+    if (inside) { if (here || !home) showToast('Finish or leave what is open here first', 'info'); return; }
+    fn();
+  }
+  // the menu is a step of the phone's history: Back closes it, and a choice in it runs once that step is taken back
+  let menuThen = null;
+  function menuBack() {                          // from popstate (screens.js); true when it was the menu's step
+    if (!menuThen) return false;
+    const m = menuThen; menuThen = null;
+    m.shut(); if (m.run) m.run();
+    return true;
+  }
+  async function openMenu() {
+    if (document.querySelector('.nb-menu')) return;
+    const mode = ['capture', 'gallery'].find(m => document.body.classList.contains('mode-' + m)) || 'sop';
+    const over = el('div', 'nb-menu'), nav = el('nav'); nav.setAttribute('aria-label', 'Menu');
+    const me = menuThen = { run: null, shut: () => { over.remove(); removeEventListener('keydown', key); } };
+    const close = run => { if (menuThen !== me || me.gone) return; me.gone = true; me.run = run || null; over.style.visibility = 'hidden'; history.back(); }, key = e => { if (e.key === 'Escape') close(); };
+    const item = (icon, word, fn, on) => { const b = el('button', on ? 'on' : null, `{i:${icon}} ${word}`); b.type = 'button'; if (on) b.setAttribute('aria-current', 'page'); b.onclick = () => close(fn); nav.append(b); };
+    const brand = el('div', 'nb-menu-h'); brand.append(el('b', null, 'NAKED'), el('span', null, 'Brain')); nav.append(brand);
+    item('pin', 'Scouting and tasks', () => (session ? menuGo(() => showWeek(), true) : setAppMode('sop')), mode === 'sop');
+    if (session) {
+      item('image', 'Photo feed', () => menuGo(() => { DG.view = 'feed'; openDigital({}); }));
+      item('clock', 'Scouting, other days', () => menuGo(() => { DG.view = 'zones'; openDigital({}); }));
+      item('sprout', 'Note on the greenhouse', () => menuGo(async () => {
+        const fs = await dgFarmList(), unit = await getKV('unit').catch(() => null), f = fs.find(x => x.id === unit) || fs[0];
+        if (f) openGreenhouse({ farm_id: f.id, day: todayISO(), extra: false, task_id: null }, () => showWeek());
+      }));
+      item('clipboard', 'Farm log', () => menuGo(() => openLog()));
+      item('qr', 'Scan a label', () => menuGo(() => $('scan').click()));
+    }
+    nav.append(el('hr'));
+    item('mic', 'Capture a note', () => setAppMode('capture'), mode === 'capture');
+    if (session) item('camera', 'Gallery', () => setAppMode('gallery'), mode === 'gallery');
+    nav.append(el('hr'));
+    if (session) item('upload', 'Send everything now', () => sendAllNow());
+    if (session) item('refresh', 'Sync', () => sync(false));
+    item('settings', 'Settings', () => openSettings());
+    const foot = el('p', null, ''); nav.append(foot);
+    over.append(nav); over._close = () => close();
+    over.onclick = e => { if (e.target === over) close(); };
+    addEventListener('keydown', key);
+    document.body.append(over);
+    history.pushState({ nbMenu: true }, '');
+    nav.tabIndex = -1; nav.focus({ preventScroll: true });
+    if (!session) return;
+    try {
+      const n = await tx('outbox', 'readonly', s => s.count()), at = await getKV('synced_at');
+      foot.textContent = [n ? `${n} waiting to be sent` : 'Everything sent', at ? new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null].filter(Boolean).join(' · ');
+    } catch (e) { /* no line */ }
+  }
+  document.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', openMenu));
   // ── wiring ──────────────────────────────────────────────────────────────
   $('authForm').addEventListener('submit', async e => {
     e.preventDefault();

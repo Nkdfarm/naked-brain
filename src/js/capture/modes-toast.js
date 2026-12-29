@@ -17,7 +17,8 @@ function freshFormDate() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') freshFormDate(); });
 
-function setAppMode(mode) {
+// stay: the FarmBox part keeps what it shows (the menu opens a page of its own there)
+function setAppMode(mode, stay = false) {
   document.body.classList.remove('mode-sop', 'mode-capture', 'mode-gallery');
   document.body.classList.add('mode-' + mode);
   document.querySelectorAll('.app-tab').forEach(btn => {
@@ -34,7 +35,7 @@ function setAppMode(mode) {
       // So does a form of the Log (28 Dec 2026): what is typed in a correction is kept nowhere else.
       let inside = false;
       try { inside = ['fb-run', 'fb-log'].some(id => { const v = document.getElementById(id); return !!v && !v.classList.contains('hidden') && (id !== 'fb-log' || v.dataset.page === 'form'); }); } catch (e) { inside = false; }
-      if (window.fbOpen && !inside) window.fbOpen();
+      if (window.fbOpen && !inside && !stay) window.fbOpen();
     }
     else if (window.sopOpen) window.sopOpen();
   }

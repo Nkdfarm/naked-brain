@@ -1,16 +1,16 @@
 //! Naked Brain - the cloud closure (FarmBox Tasks on Supabase): opened in js/cloud/db.js, closed in js/cloud/lot-scan.js; shares session, farm, run, DG, TIMERS, show(), $() and el() with every js/cloud/* file -- Digital scouting: reading the day, the page. Edit here, then run: python build.py
   // ── reading the day ──
   const DG = { day: null, farms: [], data: new Map(), thumbs: new Map(), asked: new Set(), page: null, unitKey: null, timer: null,
-               reqs: [], people: new Map(), reading: false, again: false, token: 0, lastSig: '', unsent: [],
+               home: false, place: null, reqs: [], people: new Map(), reading: false, again: false, token: 0, lastSig: '', unsent: [],
                post: null, threads: new Map(), zoneY: 0, catalog: null,
                // the feed (0.11.134): the answers read, one per farm, sort and period (dgFeedKey); the scroll it was left at
                view: 'zones', feed: { farmId: null, sort: 'attention', days: 7, answers: new Map(), tok: 0, loading: false, failed: null, y: 0, dirty: false } };
   // zones by their number only on scouting (owner, 19 Nov 2026): FarmBox1's zone names carry the system and the crop
-  // since migration 0280 ("Zone 5 · Grow bags · peppers"); here "Zone 5". Only the fields that name a zone, only that shape.
+  // since migration 0280 ("Zone 5 · Grow bags · peppers"); here "Bay 5" (29 Dec 2026, as Naked Heart). Only the fields that name a zone, only that shape.
   const DG_LONG_ZONE = /^(Zone \d+[A-Z]?(?:-\d+)?) · .+$/, DG_ZONE_KEYS = new Set(['name', 'zone', 'zone_name']);
   const dgShort = (v, key) => Array.isArray(v) ? v.map(x => dgShort(x, key))
     : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dgShort(x, k)]))
-    : DG_ZONE_KEYS.has(key) && typeof v === 'string' ? v.replace(DG_LONG_ZONE, '$1') : v;
+    : DG_ZONE_KEYS.has(key) && typeof v === 'string' ? v.replace(DG_LONG_ZONE, (_, z) => z.replace('Zone', 'Bay')) : v;
   const dgRpc = (name, args) => api('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(args) }).then(r => dgShort(r));
   const dgOpen = () => !!DG.page && !$('task').classList.contains('hidden') && !!$('task').querySelector(':scope > .dg-page');
   // a page is built aside, with its own marker (another page that paints the view takes it away), then put in place at
@@ -44,7 +44,7 @@
         if (withReport || !rep || sig !== cur.sig) rep = await dgRpc('scouting_day_light', { p_farm: f.id, p_day: day });
         if (tok !== DG.token) return;
         const fresh = { dg, rep, sig, repSig: rep === cur.rep ? cur.repSig : JSON.stringify(rep?.units || []), at: Date.now(), stale: false };
-        DG.data.set(f.id, fresh);
+        DG.data.set(f.id, fresh); homeKeep(f.id, day, dg);
         if (rep !== cur.rep) dgVoiceAgain(rep, dg.me);
         setKV(key, fresh).catch(() => {});
         dgThumbsFor(f.id, day, tok, rep);          // not awaited: the page is painted first, the pictures fill in
@@ -178,7 +178,7 @@
     const tok = DG.token;
     DG.farms = await dgFarmList();
     if (!DG.farms.length) { showToast('No farm on this phone yet — sync when there is signal', 'error'); return; }
-    DG.page = 'day';
+    DG.page = 'day'; DG.home = false;
     const box = dgBox();
     box.append(el('div', 'fb-meta', 'Reading the day…'));
     dgSwap(box);
@@ -192,6 +192,7 @@
         if (u) { await dgPaintDay(); return dgZone(f.id, u.unit_id); }
       }
     }
+    if (ctx.requests) { await dgPaintDay(); return dgRequests(); }
     if (DG.view === 'feed') return dgShowFeed();      // the way it was left last time, while the app stays open
     await dgPaintDay();
   }
@@ -277,7 +278,7 @@
       if (!D) { box.append(el('div', 'config-hint', navigator.onLine ? 'Could not read this day — try again in a moment.' : 'No signal, and nothing read on this phone for this day yet.')); continue; }
       if (fd.stale) box.append(el('div', 'config-hint', `No signal: as read at ${new Date(fd.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.`));
       if (!D.is_today) box.append(el('div', 'config-hint', dgCanFile(D)
-        ? 'A day gone by: open a zone to add its photos from the gallery. ' + (D.may_change_all ? 'You may change or delete its items.' : 'What you add you may change or delete until the end of today.')
+        ? 'A day gone by: open a bay to add its photos from the gallery. ' + (D.may_change_all ? 'You may change or delete its items.' : 'What you add you may change or delete until the end of today.')
         : D.may_change_all ? 'A day gone by: you may still change or delete its items.' : 'A day gone by: to look at only.'));
       for (const u of D.units || []) {
         any = true;

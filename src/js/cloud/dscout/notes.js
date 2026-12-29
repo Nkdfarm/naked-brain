@@ -121,11 +121,11 @@
     return row;
   }
   // a change by who may: a photo's part and note (its section by the switch); a trap reading's count and note
-  function dgChangeSheet(kind, it, farmId) {
+  function dgChangeSheet(kind, it, farmId, bay = null) {
     // a trap the AI is still counting, or could not count: no number shown — one typed is the person's own, none
     // leaves it as it is
     const blank = kind === 'trap' && (dgCounting(it) || dgNeedsCount(it) || it.total == null);
-    const o = { note: it.note || '', note_level: it.note_level || null, part: it.part, total: blank ? null : it.total };
+    const o = { note: it.note || '', note_level: it.note_level || null, part: it.part, place: placeOf(it.pos_code), total: blank ? null : it.total };
     return dgSheet('Change', (card, done) => {
       let cnt = null;
       if (kind === 'observation') card.append(dgChips(it.section === 'growth' ? GROWTH_PARTS : PARTS, () => o.part, v => { o.part = v; }));
@@ -134,6 +134,7 @@
         if (blank) cnt.placeholder = dgCounting(it) ? 'counting…' : 'needs a count';
         const r = el('div', 'fb-actions'); r.append(el('span', null, 'Insects'), cnt); card.append(r);
       }
+      if (bay) card.append(placeCard(farmId, bay, o));
       const note = el('input', 'fb-note'); note.type = 'text'; note.value = o.note; note.placeholder = 'Note (optional)';
       const row = el('div', 'fb-note-row'); row.append(note, riskMenu(o, note, () => {}));
       card.append(row);
@@ -148,9 +149,10 @@
           if (isNaN(n) || n < 0) { showToast('Type the number of insects', 'error'); return; }
           if (n !== it.total || blank) fields.total = n;
         }
-        if (!Object.keys(fields).length) { done(null); return; }
-        await dgQueue({ rpc: 'dg_edit_item', args: { p: { kind, id: it.id, ...fields } }, chain: 'dg:' + it.id,
-                        view: { kind: 'edit', farm_id: farmId, ref_id: it.id, fields } });
+        const moved = bay && !samePlace(o.place, placeOf(it.pos_code)), place = moved ? { place: o.place } : {};
+        if (!Object.keys(fields).length && !moved) { done(null); return; }
+        await dgQueue({ rpc: 'dg_edit_item', args: { p: { kind, id: it.id, ...fields, ...place } }, chain: 'dg:' + it.id,
+                        view: { kind: 'edit', farm_id: farmId, ref_id: it.id, fields: { ...fields, ...(moved ? { pos_code: placeCode(bay, o.place) || null } : {}) } } });
         done(true);
       };
       no.onclick = () => done(null);

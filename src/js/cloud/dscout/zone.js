@@ -2,20 +2,22 @@
   // ── a zone ──
   async function dgZone(farmId, unitId) {
     // the trap photos start folded in each zone opened (they stay as left while the page is read again)
-    DG.page = 'zone'; DG.unitKey = { farmId, unitId }; DG.post = null;
+    DG.page = 'zone'; DG.unitKey = { farmId, unitId }; DG.post = null; DG.place = null;
     await dgPaintZone();
     const u = dgUnit(farmId, unitId);
     // Back with something still missing (today): said first — Stay keeps the page
     show('task', u?.name || 'Zone', () => dgLeaveZone());
+    dgZoneBar();
   }
   async function dgLeaveZone() {
+    if (DG.home) return dgClose();              // opened from the map, which says what is missing in each bay
     const { farmId, unitId } = DG.unitKey || {};
     const D = dgFarmData(farmId).dg;
     const views = (await dgPending()).filter(r => !r.dead && r.payload.view.farm_id === farmId && r.payload.view.unit_id === unitId).map(r => r.payload.view);
     const u = dgWithPending(dgUnit(farmId, unitId), views);
     const miss = D && D.is_today && u ? dgMissing(u).text : '';
     // back on the day: the phone's step back is already taken, its entry (Back = leave Digital scouting) stays
-    const go = async () => { DG.page = 'day'; DG.unitKey = null; $('title').textContent = 'Digital scouting'; await dgPaintDay(); window.scrollTo(0, 0); };
+    const go = async () => { DG.page = 'day'; DG.unitKey = null; $('title').textContent = 'Digital scouting'; barSide(null); await dgPaintDay(); window.scrollTo(0, 0); };
     if (!miss) return go();
     const sheet = el('div', 'fb-sheet'), card = el('div', 'fb-sheet-card');
     card.append(el('h3', null, 'Leave this zone?'), el('div', 'fb-meta', miss));
@@ -39,30 +41,17 @@
     if (!D || !u) { box.append(el('div', 'config-hint', 'This zone could not be read.')); dgSwap(box); return; }
     const pend = (await dgPending()).filter(r => r.payload.view.farm_id === farmId);
     const pendHere = pend.filter(r => r.payload.view.unit_id === unitId);
-    const hero = el('div', 'hero');
-    hero.append(el('h1', null, u.name || 'Zone'), el('p', null, fmtDay(DG.day) + (fd.stale ? ' · no signal, as read before' : '')));
-    box.append(hero);
+    dgZoneBar();
+    if (fd.stale) box.append(el('div', 'config-hint', 'No signal: as read before.'));
+    const bay = mapBay(farmId, unitId), canAdd = dgCanAdd(D), canFile = dgCanFile(D);
+    if (bay) box.append(dgBayMap(bay, ru, pend, pendHere, canFile));
     if (u.task_id && DG.unsent.some(x => x.key === 'srv:' + u.task_id)) box.append(dgUnsentBox(DG.unsent.filter(x => x.key === 'srv:' + u.task_id)));
     const adds = pendHere.filter(r => !r.dead && ['photo', 'trap'].includes(r.payload.view.kind)).length;
     const uNow = dgWithPending(u, pendHere.filter(r => !r.dead).map(r => r.payload.view));    // as it will be once sent
     box.append(dgCounterLine(uNow, adds ? `${adds} sending` : ''));
     const miss = dgMissing(uNow).text;
-    if (miss && D.is_today) box.append(el('div', 'fb-meta dg-missline', miss));
     // the walk of this zone is finished: its drain reading, when it drains and has none today (28 Dec 2026)
     if (!miss && D.is_today && dgCounters(uNow).some(c => c.done > 0)) { const offer = await logDrainOffer(farmId, u.zone_id || u.unit_id); if (offer) box.append(offer); }
-    const canAdd = dgCanAdd(D), canFile = dgCanFile(D);
-    if (canAdd) {
-      const add = el('button', 'btn btn-primary btn-lg btn-block', '{i:camera} Add a photo');
-      add.onclick = () => dgAddPhoto(farmId, u, ru);
-      box.append(add);
-    }
-    // after the walk: photos from the phone's gallery, several at once, each into the day it was taken (0.11.150)
-    if (canFile) {
-      const gal = el('button', 'btn btn-block' + (canAdd ? '' : ' btn-primary btn-lg'), '{i:image} Add photos from the gallery');
-      gal.onclick = () => dgAddFromGallery(farmId, u, ru);
-      box.append(gal);
-    }
-
     // the traps of the unit: one row of chips, nothing under them (owner 22 Oct 2026: "remove the traps collapsed line,
     // traps pics could be added and seen by clicking on the trap id … remove the double colour trap dot, just a yellow
     // and blue dots and the dots trap box will change from red to green when both pics are collected, remove also the 6
@@ -120,9 +109,11 @@
       const items = bySec(sec), waiting = pPend.filter(r => (r.payload.view.section === 'growth') === (sec === 'growth'));
       if (!items.length && !waiting.length) continue;
       box.append(el('div', 'fb-sec dg-h', `${label} · ${items.length + waiting.length}`));
-      waiting.forEach(r => box.append(dgPendingCard(r)));
-      items.forEach(p => box.append(dgItemCard('observation', p, farmId, D, pend)));
+      const grid = el('div', 'dg-grid');
+      grid.append(...waiting.map(dgPendingTile), ...items.map(p => dgPhotoTile(p, farmId, D, pend, bay)));
+      box.append(grid);
     }
+    if (canFile) box.append(dgShootBar(farmId, u, ru, bay, canAdd));
     if (!photos.length && !traps.length && !pPend.length && !tPend.length) box.append(el('div', 'config-hint', canAdd ? 'Nothing yet today: add a photo or tap a trap.' : canFile ? 'Nothing on this day yet: add its photos from the gallery, or tap a trap.' : 'Nothing on this day.'));
     dgSwap(box);
   }
@@ -214,7 +205,7 @@
     const removing = mine.some(r => r.payload.view.kind === 'remove');
     const edit = mine.filter(r => r.payload.view.kind === 'edit').map(r => r.payload.view.fields || {}).reduce((a, x) => ({ ...a, ...x }), {});
     const it = { ...p, ...('section' in edit ? { section: edit.section } : {}), ...('part' in edit ? { part: edit.part } : {}),
-                 ...('note' in edit ? { note: edit.note, note_level: edit.note_level } : {}), ...('total' in edit ? { total: edit.total, corrected: true } : {}) };
+                 ...('pos_code' in edit ? { pos_code: edit.pos_code } : {}), ...('note' in edit ? { note: edit.note, note_level: edit.note_level } : {}), ...('total' in edit ? { total: edit.total, corrected: true } : {}) };
     return { it, removing, edit };
   }
   const dgPendNotes = mine => mine.filter(x => x.payload.view.kind === 'note' && !x.dead).length;

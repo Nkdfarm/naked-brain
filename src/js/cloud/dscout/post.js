@@ -72,8 +72,7 @@
     }
     DG.page = 'zone';
     await dgPaintZone();
-    const u = DG.unitKey ? dgUnit(DG.unitKey.farmId, DG.unitKey.unitId) : null;
-    $('title').textContent = u?.name || 'Zone';
+    dgZoneBar();
     window.scrollTo(0, DG.zoneY || 0);
   }
   // the conversation of the post (dg_photo_thread): kept as read last when there is no signal
@@ -142,7 +141,7 @@
     const what = kind === 'trap' ? [`Trap ${shortCode(it.code)}`, it.side].filter(Boolean).join(' · ')
                                  : [noSection ? null : it.section === 'growth' ? 'Growth' : 'Plant health', dgPartWord(it.part)].filter(Boolean).join(' · ');
     const head = el('div', 'dg-post-head');
-    head.append(el('b', null, [p.by ? firstName(p.by) : null, zone, what, dgWhen(p.taken_at)].filter(Boolean).join(' · ')));
+    head.append(el('b', null, [p.by ? firstName(p.by) : null, kind === 'observation' && it.pos_code ? it.pos_code : zone, what, dgWhen(p.taken_at)].filter(Boolean).join(' · ')));
     const more = kind === 'trap' ? [dgTrapFigure(it), p.reference ? 'reference photo' : null]
                                  : [(it.measures || []).map(m => `${m.what} ${m.mm} mm`).join(', ') || null];
     more.push(removing ? 'deleting — sending' : Object.keys(edit).length ? 'change sending' : null);
@@ -164,7 +163,7 @@
                                       view: { kind: 'edit', farm_id: farmId, ref_id: p.id, fields: { section: to } } });
           acts.append(sw);
         }
-        const ch = el('button', 'fb-btn', '{i:pencil} Change'); ch.type = 'button'; ch.onclick = () => dgChangeSheet(kind, it, farmId);
+        const ch = el('button', 'fb-btn', '{i:pencil} Change'); ch.type = 'button'; ch.onclick = () => dgChangeSheet(kind, it, farmId, kind === 'observation' && 'pos_code' in it ? mapBay(farmId, f.unitId) : null);   // a feed post does not say its place
         const del = el('button', 'fb-link', 'Delete'); del.type = 'button';
         del.onclick = async () => {
           if (!await askSheet({ title: kind === 'trap' ? 'Delete this trap photo?' : 'Delete this photo?', text: 'It goes to Removed photos.', yes: 'Delete photo', no: 'Keep it', danger: true })) return;   // 0.11.147: askSheet

@@ -1,9 +1,5 @@
 /*! Naked Brain - the Log: its four buttons, forms and Written today. Edit here, then run: python build.py */
     /* ── the Log (28 Dec 2026) ───────────────────────────────────────────── */
-    .fb-doors { display: flex; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }
-    .fb-doors .fb-extra { margin: 0; }
-    .fb-doors #fb-extra { flex: 2; } .fb-doors #fb-logbtn { flex: 1; }
-    /* the bar keeps room for the name of the form: the scanner and Send all are one step back, on the task list */
     #viewFarmbox:has(#fb-log:not(.hidden)) :is(.fb-sendall, #fb-scan) { display: none; }
     .log-units { margin: var(--space-3) 0; }
     .log-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: var(--space-3) 0; }

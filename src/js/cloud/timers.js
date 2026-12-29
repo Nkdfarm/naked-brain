@@ -224,7 +224,9 @@
   const posLabel = p => p.position_code || p.label || p.code || p.position_name || p.name || p.position_label || null;
 
   async function loadGroups() {
-    const tasks = (await all('tasks')).filter(t => t.status !== 'cancelled')
+    await homeKept(await dgFarmList());                    // which farm has a map: its zones are called bays
+    const bays = t => ({ ...t, area: bayName(t.farm_id, t.area), zone_name: bayName(t.farm_id, t.zone_name) });
+    const tasks = (await all('tasks')).filter(t => t.status !== 'cancelled').map(bays)
       .map(t => swipeOverlay.has(t.id) ? { ...t, ...swipeOverlay.get(t.id) } : t);
     const byTask = new Map();
     (await all('positions')).forEach(p => {
@@ -251,7 +253,7 @@
       g.members.push(t);
       const ps = (own && own.length) ? own
         : [{ task_id: t.id, position_code: posLabel(t), quantity: t.quantity, unit: t.unit, minutes: t.estimated_minutes }];
-      ps.forEach(p => g.positions.push({ ...p, task_id: p.task_id || t.id, label: posLabel(p),
+      ps.forEach(p => g.positions.push({ ...p, zone_name: bayName(t.farm_id, p.zone_name), task_id: p.task_id || t.id, label: bayName(t.farm_id, posLabel(p)),
         unit: p.unit || t.unit || null, done: t.status === 'done' }));
       g.minutes += num(t.estimated_minutes);
       g.quantity += num(t.quantity);
@@ -381,47 +383,32 @@
     const unitOf = t => units.find(u => u.id === t.farm_id) || null;
     let unit = await getKV('unit');
     if (!units.some(u => u.id === unit)) unit = 'all';
+    let us = null;                     // the unit, on the right of the top bar
     if (units.length > 1) {
-      const us = el('select', 'fb-who-sel');
+      us = el('select');
       [['all', 'Both units'], ...units.map(u => [u.id, u.name])]
         .forEach(([v, label]) => { const o = el('option', null, label); o.value = v; us.append(o); });
       us.value = unit;
       us.setAttribute('aria-label', 'Which unit');
       us.onchange = async () => { await setKV('unit', us.value); showWeek(); };
-      whoBox.append(us);
     }
     const mine = t => (unit === 'all' || t.farm_id === unit) &&
       (who === 'all' ? true : who === 'none' ? t.workerIds.size === 0
         : t.workerIds.has(who) || (t.extra && String(t.generation_key || '').includes(':' + who + ':')));
-    // + Extra scouting (0.11.94): anybody, any time, any zone — beside the planned scouting, never instead of it
-    let xb = $('extra');
-    if (!xb) {
-      xb = document.createElement('button'); xb.id = 'fb-extra'; xb.type = 'button'; xb.className = 'btn btn-block fb-extra';
-      // 0.11.132: Digital scouting in its place — the day's live scouting page; no new extra scouting is started
-      nbLabel(xb, '{i:camera} Digital scouting');
-      xb.title = 'The day\'s scouting, live: see and add photos, notes and traps in each zone';
-      xb.onclick = () => openDigital({});
-      whoBox.after(xb);
-      // the Log (28 Dec 2026) beside it: harvest, drain, spray and planting written on the spot
-      const doors = el('div', 'fb-doors'), lb = el('button', 'btn btn-block fb-extra', '{i:clipboard} Log');
-      lb.id = 'fb-logbtn'; lb.type = 'button'; lb.title = 'Write a harvest, a drain reading, a spray or a planting';
-      lb.onclick = () => openLog();
-      xb.replaceWith(doors); doors.append(xb, lb);
-    }
     const weekAgo = addDays(today, -7);
     const past = groups.filter(t => t.planned_date < today && t.planned_date >= weekAgo && mine(t));
     const week = groups.filter(t => t.planned_date >= today && t.planned_date <= horizon && mine(t));
     await refreshSW();   // what a swipe needs to know about each card (0.11.27)
 
-    show('week', 'Tasks', null);
-    $('weekSub').textContent = units.length > 1
-      ? (unit === 'all' ? units.map(u => u.name).join(' + ') : (units.find(u => u.id === unit) || {}).name || '')
-      : farm ? farm.name : 'Your farm work, day by day.';
+    show('week', 'Scouting', null);
+    barSide(us || el('span', null, farm ? farm.name : ''));
+    paintHome().catch(e => console.warn('map', e));
+    homeRead().catch(() => {});
     // "Pull ⟳" was no gesture here, and when it is the person or the unit chosen above that empties the list, a sync brings nothing
     // never synced and no signal (0.11.147): not "nothing planned" — the phone has not loaded the week yet, and says what to do
     let neverSynced = false; try { neverSynced = !(await getKV('synced_at')); } catch (e) { /* as if synced */ }
-    $('empty').textContent = neverSynced && !navigator.onLine ? 'Nothing loaded yet, and no signal. Connect to Wi-Fi or mobile data once, then tap ⟳ — the week loads and stays on this phone.'
-      : who !== 'all' || unit !== 'all' ? 'No tasks for this choice — change it above to see the others.' : 'Nothing planned yet. Tap ⟳ to sync.';
+    $('empty').textContent = neverSynced && !navigator.onLine ? 'Nothing loaded yet, and no signal. Connect to Wi-Fi or mobile data once, then Sync in the menu — the week loads and stays on this phone.'
+      : who !== 'all' || unit !== 'all' ? 'No tasks for this choice — change it above the list to see the others.' : 'Nothing planned yet. Sync is in the menu.';
     $('empty').classList.toggle('hidden', week.length + past.length > 0);
 
     // the task in progress, at the top of the day (0.11.61): a timer left running is hard to miss
@@ -503,7 +490,9 @@
     }
     const ahead = byDay(week);
     // today: what is closed today folded at the top (0.11.78, owner: "on the top, not at the bottom"), then the open work
-    const todays = ahead.get(today) || [];
+    // the scouting of today is the map above: its zone tasks are not said twice
+    const todays = (ahead.get(today) || []).filter(t => !(homeCovers(t.farm_id) && /^routine:scouting:(?!all:)/.test(String(t.generation_key || ''))));
+    $('weekSub').textContent = openOf(todays).length ? `${openOf(todays).length} left` : '';
     const sec = el('section', 'fb-day');
     sec.append(el('h2', null, todays.length ? `${fmtDay(today)} · ${dayLine(todays, false)}` : fmtDay(today)));
     const shut = todays.filter(t => isClosed(t.status));

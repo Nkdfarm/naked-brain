@@ -158,7 +158,7 @@
   const FARM_STORES = ['tasks', 'sops', 'versions', 'steps', 'positions', 'traps', 'task_workers', 'workers'];
   const FARM_KV = ['farm', 'me', 'who', 'cursor', 'synced_at', 'sisters', 'wphotos', 'task_times', 'clock', 'feedback_on',
     'scouting_state', 'ipm_threshold', 'gallery_list', 'dg_counts'];
-  const FARM_KV_PREFIX = ['dg_feed:', 'dg_people:', 'dg_cache:', 'log_board:'];
+  const FARM_KV_PREFIX = ['dg_map:', 'dg_home:', 'dg_feed:', 'dg_people:', 'dg_cache:', 'log_board:'];
   async function forgetFarm() {
     logForget();                                         // the Log's boards and the form open in it (js/cloud/log/store.js)
     for (const st of FARM_STORES) await tx(st, 'readwrite', s => s.clear());
