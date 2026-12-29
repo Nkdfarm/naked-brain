@@ -99,6 +99,7 @@
   async function dgPageSig() {
     const pend = (await dgPending()).map(r => [r.id, !!r.dead, (r.payload.uploads || []).map(x => !!x.done)]);
     return JSON.stringify([DG.page, DG.unitKey, DG.day, [...DG.data].map(([k, v]) => [k, v.sig, v.repSig, !!v.stale]),
+                           DG.page === 'zone' && DG.unitKey ? LABELS.get(labelKey(DG.unitKey.farmId, mapBay(DG.unitKey.farmId, DG.unitKey.unitId))) || null : null,
                            pend, DG.reqs.map(q => q.id), DG.unsent.map(x => x.key + ':' + x.n),
                            DG.post ? [DG.post.kind, DG.post.id, DG.post.sig, !!DG.post.stale, [...DG.post.asking]] : null,
                            DG.page === 'feed' || DG.post?.from === 'feed' ? dgFeedSig() : null]);
@@ -139,6 +140,7 @@
     try {
       await dgRead(withReport);
       if (DG.page === 'post') await dgReadThread();
+      if (DG.page === 'zone' && DG.unitKey) await labelRead(DG.unitKey.farmId, mapBay(DG.unitKey.farmId, DG.unitKey.unitId));
       // the feed: read again when something was sent or the live signal said "moved" — not at every 20 s tick
       if (withReport && (DG.page === 'feed' || DG.post?.from === 'feed')) await dgReadFeed();
     } finally { DG.reading = false; }

@@ -61,6 +61,7 @@ js/cloud/log/forms.js
 js/cloud/dscout/rules.js
 js/cloud/dscout/day-page.js
 js/cloud/dscout/map.js
+js/cloud/dscout/label.js
 js/cloud/dscout/feed.js
 js/cloud/dscout/zone.js
 js/cloud/dscout/post.js

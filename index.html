@@ -1492,6 +1492,8 @@
     .nm-tile-h b { font-size: 14px; font-weight: 650; } .nm-tile-h small { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .nm-mini { display: grid; gap: 2px; height: 84px; }
     .nm-mini i { border-radius: 2px; background: var(--fill); opacity: .72; }
+    .nm-mini i.aside { background: repeating-linear-gradient(45deg, var(--border-strong, var(--border)) 0 1px, transparent 1px 4px); opacity: 1; }
+    .nm-mini i.none.ask, .nm-mini i.maybe { border: 1px dashed var(--text-muted); } .nm-mini i.maybe { opacity: .5; } .nm-mini i.none.ask { box-shadow: none; }
     .nm-mini i.none { background: none; box-shadow: inset 0 0 0 1px var(--border-strong, var(--border)); opacity: 1; }
     .nm-foot { padding-left: 2px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
     .nm-foot.part { color: var(--text); font-weight: 600; } .nm-foot.ok { color: var(--success); font-weight: 600; }
@@ -1509,7 +1511,14 @@
     .nm-row { text-align: center; font-size: 12px; font-weight: 600; line-height: 18px; color: var(--text-muted); }
     .nm-cell { position: relative; isolation: isolate; overflow: hidden; min-width: 0; min-height: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid var(--border); border-radius: 8px; }
     .nm-cell::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill); opacity: .38; }
-    .nm-cell.none { border-style: dashed; border-color: var(--border-strong, var(--border)); } .nm-cell.none::before { display: none; }
+    .nm-cell.none { border-color: var(--border-strong, var(--border)); } .nm-cell.none::before { display: none; }
+    .nm-cell.ask { border-style: dashed; border-color: var(--text-muted); } .nm-cell.maybe::before { opacity: .16; }
+    .nm-cell.aside::before { background: repeating-linear-gradient(45deg, var(--border-strong, var(--border)) 0 1px, transparent 1px 6px); opacity: 1; }
+    .nm-q { position: absolute; top: 3px; left: 5px; font-size: 13px; font-weight: 700; line-height: 1; }
+    /* a bay of long rows: one strip a row, the varieties over them */
+    .nm-bay.long .nm-cell { border-radius: 10px; } .nm-map .nm-bay.long, .nm-place .nm-bay.long { padding-left: 6px; } .nm-map:has(.nm-bay.long) .nm-corridor { margin-left: 6px; }
+    .nm-var { min-width: 0; padding: 0 2px 3px; border-bottom: 2px solid var(--border-strong, var(--border)); text-align: center; font-size: 12px; font-weight: 600; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+    .nm-var small { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); white-space: nowrap; } .nm-var.none { color: var(--text-muted); }
     .nm-cell.on { border: 2px solid var(--accent); } .nm-cell.on::before { opacity: .62; } .nm-cell.on.none { background: var(--accent-soft); border-style: solid; }
     .nm-cell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
     .nm-code { font-size: 12px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; } .nm-bay.many .nm-code { display: none; }
@@ -1527,6 +1536,18 @@
     .nm-shoot > div { max-width: 44rem; margin: 0 auto; display: flex; gap: 10px; }
     #viewFarmbox .nm-shoot .btn { height: 56px; border-radius: 16px; font-size: 16px; font-weight: 650; flex: 1; } #viewFarmbox .nm-shoot .btn.nm-gal { flex: 0 0 56px; padding: 0; }
     .nm-shoot .nb-ic { width: 22px; height: 22px; }
+
+    /* the crop labels */
+    .nm-labels { display: grid; gap: 8px; margin-bottom: var(--space-3); }
+    .nm-label { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px 6px 6px; text-align: left; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .nm-label img { flex: none; width: 44px; height: 44px; border-radius: 9px; object-fit: cover; background: var(--surface-offset); }
+    .nm-label-t { min-width: 0; line-height: 1.3; } .nm-label-t b { display: block; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; } .nm-label-t span { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+    .nm-label.ok .nm-label-t span { color: var(--success); } .nm-label.bad .nm-label-t span { color: var(--error); }
+    .nm-said { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: var(--space-3) 0; font-size: 15px; } .nm-said dt { color: var(--text-muted); } .nm-said dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .nm-form { display: grid; gap: 8px; margin: var(--space-3) 0; } .nm-form label { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; } .nm-form label > span { font-size: 14px; color: var(--text-muted); }
+    .nm-form :is(input, select) { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid var(--border-strong, var(--border)); border-radius: 12px; background: var(--surface-2); color: var(--text); font-size: 16px; } .nm-form option { background: var(--surface); color: var(--text); }
+    .nm-shot .dg-img.big.whole { object-fit: contain; background: var(--surface-offset); }
+    .nm-shot button[disabled] { opacity: .5; }
 
     /* the place of a photo */
     .nm-place { margin: var(--space-3) 0; padding: 8px 10px 10px 4px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-2); }
@@ -1654,7 +1675,7 @@
   }
 
   // ─── VERSION CHECK ────────────────────────────────────────
-  const CURRENT_VERSION = '0.11.154';
+  const CURRENT_VERSION = '0.11.155';
   let updateAvailable = false;
 
   let lastSaid = null, notYetAt = 0;
@@ -1857,6 +1878,7 @@
   // Same idea as the console's Settings › Version log (release_note): one line per
   // release, what it changed, in plain words. Add the new release on top with each bump.
   const VERSION_LOG = [
+    ['0.11.155', '2026-12-29', 'Long rows, and the crop label', 'Bays 5 to 8 show their long rows, with the variety over them: a photo can be placed on a row (7F), the pole only if you want it. New in a bay: Crop label. Choose the table or the row and photograph the label of the crop: the AI reads the crop, the variety and the transplanting day, a manager or the agronomist checks it and puts it on the crop planner, as a correction or as a new planting. It works with no signal and is sent later. On the map a question mark means planned but not confirmed, or not known; experiments are hatched.'],
     ['0.11.154', '2026-12-29', 'The farm map first, and where each photo was taken', 'The app opens on the map of the farm, with the tasks under it. Tap a bay to scout it: each bay says what is still to photograph. FarmBox1 has bays now, with the names of Naked Heart: Bay 1 EBB, Bay 2 NFT and so on. A photo can say where it was taken, if you want: tap the table on the map, then adjust the row and the pole (3B12 is bay 3, row B, 12th pole from the corridor). You can add or change the place later. A trap code stays in metres. Capture, Gallery, the Log, the photo feed, Sync, Send everything now and Settings are in the menu at the top left.'],
     ['0.11.153', '2026-12-28', 'Log: harvest, drain, spray and planting', 'A new page, Log, replaces the paper sheets. Write a harvest by bay and cultivar (kilos, pieces, rejects), a drain reading (EC, pH and ml, in and out), a spray (bays, tanks, products and doses) or a planting row by row. It works with no signal and is sent later. The harvest form warns when a spray still has to wait, and the last spray can be repeated with one tap. Digital scouting offers the drain reading in the bay you are in. You can correct what you wrote yourself.'],
     ['0.11.152', '2026-12-16', 'New trap in Digital scouting', 'Digital scouting, a zone: the trap row ends with + New trap. Type the row (in a zone of tables, the table letter) and the metres from the corridor, choose yellow and blue or yellow only, then photograph the card. The trap gets its code as at FarmLab, for example 2A06, and is placed in its zone and table. FarmBox1 can now capture its traps.'],
@@ -9665,6 +9687,7 @@ window.addEventListener('online', () => syncOutbox());
   async function dgPageSig() {
     const pend = (await dgPending()).map(r => [r.id, !!r.dead, (r.payload.uploads || []).map(x => !!x.done)]);
     return JSON.stringify([DG.page, DG.unitKey, DG.day, [...DG.data].map(([k, v]) => [k, v.sig, v.repSig, !!v.stale]),
+                           DG.page === 'zone' && DG.unitKey ? LABELS.get(labelKey(DG.unitKey.farmId, mapBay(DG.unitKey.farmId, DG.unitKey.unitId))) || null : null,
                            pend, DG.reqs.map(q => q.id), DG.unsent.map(x => x.key + ':' + x.n),
                            DG.post ? [DG.post.kind, DG.post.id, DG.post.sig, !!DG.post.stale, [...DG.post.asking]] : null,
                            DG.page === 'feed' || DG.post?.from === 'feed' ? dgFeedSig() : null]);
@@ -9705,6 +9728,7 @@ window.addEventListener('online', () => syncOutbox());
     try {
       await dgRead(withReport);
       if (DG.page === 'post') await dgReadThread();
+      if (DG.page === 'zone' && DG.unitKey) await labelRead(DG.unitKey.farmId, mapBay(DG.unitKey.farmId, DG.unitKey.unitId));
       // the feed: read again when something was sent or the live signal said "moved" — not at every 20 s tick
       if (withReport && (DG.page === 'feed' || DG.post?.from === 'feed')) await dgReadFeed();
     } finally { DG.reading = false; }
@@ -9896,66 +9920,96 @@ window.addEventListener('online', () => syncOutbox());
   // rows from the left standing in the corridor, poles from the far end down to the corridor
   const bayRows = b => [...new Set([...(b.tables.some(t => t.row && t.pole) ? [] : b.rows || []), ...b.tables.map(t => t.row), ...bayAside(b).map(a => a.row)].filter(Boolean))].sort();
   const bayAside = b => [].concat(...(b.beside || [])).map(a => { const m = /^\d+([A-Z])(\d+)$/.exec((a && a.code) || ''); return m && { row: m[1], pole: +m[2], aside: a.label || 'No table', crops: [] }; }).filter(Boolean);
-  const BAY_THIRDS = [2, 10, 18];              // vines have no tables: a row is cut in three to tap on
+  // vines and strawberries have no tables: each row is one long strip, a place by itself (7F), the pole only if wanted
+  const isLong = b => !b.tables.some(t => t.row && t.pole);
+  // what grows on a table: beside plants that stand there, a plan nobody confirmed is not shown (as Naked Heart)
+  const standing = t => { const c = t.crops || [], on = c.filter(x => x.planted !== false); return on.length && on.length < c.length ? { ...t, crops: on } : t; };
   function bayCells(b) {
-    const named = b.tables.filter(t => t.row && t.pole);
+    const named = b.tables.filter(t => t.row && t.pole).map(standing);
     if (named.length) return [...named, ...bayAside(b)];
-    return bayRows(b).flatMap(row => BAY_THIRDS.map(pole => ({ ...(b.tables[0] || { crops: [] }), row, pole })));
+    return bayRows(b).map(row => ({ ...standing(b.tables[0] || { crops: [] }), row, pole: null, line: (b.lines || []).find(l => l.row === row) || null }));
+  }
+  // the rows of a long bay by variety, as Naked Heart (cultivarLines): neighbouring rows of one variety planted within a
+  // week are one block. A row nobody wrote down goes with them when it stands inside the block, or the bay has only one
+  function bayGroups(b) {
+    const rows = bayRows(b), at = l => rows.indexOf(l.row), blocks = [];
+    (b.lines || []).filter(l => at(l) >= 0).sort((x, y) => at(x) - at(y)).forEach(l => {
+      const g = blocks[blocks.length - 1];
+      if (g && g.name === l.cultivar && Math.abs(Date.parse(l.day) - Date.parse(g.day)) <= 7 * 864e5) g.to = at(l); else blocks.push({ name: l.cultivar, day: l.day, from: at(l), to: at(l) });
+    });
+    if (blocks.length === 1) { blocks[0].from = 0; blocks[0].to = rows.length - 1; }
+    const out = [];
+    for (let i = 0; i < rows.length;) {
+      const g = blocks.find(x => x.from <= i && i <= x.to), next = g ? g.to + 1 : Math.min(rows.length, ...blocks.filter(x => x.from > i).map(x => x.from));
+      // the day is said only where it tells two plantings of the same variety apart
+      out.push({ at: i, n: next - i, name: g ? g.name : '', day: g && blocks.some(x => x !== g && x.name === g.name) ? g.day : null });
+      i = next;
+    }
+    return out;
   }
   // the table a pole falls on: the last one that starts before it, else the row's first
   function bayCellAt(b, place) {
     const r = place ? bayCells(b).filter(c => c.row === place.row).sort((x, y) => x.pole - y.pole) : [];
     return r.filter(c => c.pole <= place.pole).pop() || r[0] || null;
   }
-  const placeCode = (b, p) => (b && p ? `${b.n}${p.row}${pad2(p.pole)}` : '');
-  const placeOf = code => { const m = /^\d+([A-Z])(\d{1,2})$/.exec(code || ''); return m ? { row: m[1], pole: +m[2] } : null; };
+  const placeCode = (b, p) => (b && p ? `${b.n}${p.row}${p.pole ? pad2(p.pole) : ''}` : '');
+  const placeOf = code => { const m = /^\d+([A-Z])(\d{1,2})?$/.exec(code || ''); return m ? { row: m[1], pole: m[2] ? +m[2] : null } : null; };
   const samePlace = (a, b) => (!a && !b) || (!!a && !!b && a.row === b.row && a.pole === b.pole);
-  const cellWord = c => !c ? '' : c.aside || (c.out ? 'Out of service' : (c.crops || []).map(x => x.name).join(' + ')
-    || (c.state === 'empty' ? 'Empty' : 'No crop recorded'));
+  const cellWord = c => !c ? '' : c.aside || (c.out ? 'Out of service' : [(c.crops || []).map(x => x.name).join(' + '), c.line && c.line.cultivar, c.state === 'check' ? 'planted?' : null].filter(Boolean).join(' · ')
+    || (c.state === 'empty' ? 'Empty' : 'Not known'));
   // the bay in one word: how it grows (tables), or what grows in it (one crop for the whole bay)
   function bayKind(b) {
     if (b.type === 'ebb_flow') return 'EBB';
     if (b.type === 'nft') return 'NFT';
-    return [...new Set(b.tables.flatMap(t => t.crops || []).map(c => MAP_KINDS[mapKind(c)][0]))].slice(0, 2).join(', ');
+    return [...new Set(b.tables.flatMap(t => standing(t).crops || []).map(c => MAP_KINDS[mapKind(c)][0]))].slice(0, 2).join(', ');
   }
-  // a cell's colour: its crops side by side
+  // a cell's colour: its crops side by side, each as wide as its gutters when they are known. As on Naked Heart: planned but not confirmed is dashed with a "?", not known
+  // is dashed with a "?" and no colour, experiments are hatched, empty is plain
   function cellPaint(node, c) {
     const cols = (c.crops || []).map(x => `var(--crop-${MAP_KINDS[mapKind(x)][2]})`);
-    if (!cols.length || c.out) { node.classList.add('none'); return; }
-    node.style.setProperty('--fill', cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols.map((x, i) => `${x} ${100 * i / cols.length}% ${100 * (i + 1) / cols.length}%`).join(', ')})`);
+    if (c.aside || c.out) { node.classList.add('aside'); return; }
+    if (!cols.length) { node.classList.add('none'); if (c.state !== 'empty') node.classList.add('ask'); return; }
+    if (c.state === 'check') node.classList.add('ask', 'maybe');
+    const u = (c.crops || []).map(x => Number(x.units) || 0), w = u.every(x => x > 0) ? u : u.map(() => 1), sum = w.reduce((a, x) => a + x, 0);
+    let from = 0; const stops = cols.map((x, i) => { const to = from + 100 * w[i] / sum, t = `${x} ${from}% ${to}%`; from = to; return t; });
+    node.style.setProperty('--fill', cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${stops.join(', ')})`);
   }
   function mapGlyph(c) {
     const k = (c.crops || [])[0], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true');
-    p.setAttribute('d', k && !c.out ? MAP_KINDS[mapKind(k)][1] : 'M5.5 8h5'); s.append(p);
+    p.setAttribute('d', k && !c.out ? MAP_KINDS[mapKind(k)][1] : c.aside || c.out || c.state === 'empty' ? 'M5.5 8h5' : 'M5.6 6A2.4 2.4 0 1 1 8 8.6V9.8M8 12v.1'); s.append(p);
     return s;
   }
   // the map of a bay. place: what is selected; counts: photos by table ("B10" → 2); tap(cell)
   function bayMap(b, { place = null, counts = {}, small = false, tap }) {
     const rows = bayRows(b), cells = bayCells(b), poles = [...new Set(cells.map(c => c.pole))].sort((x, y) => y - x), on = bayCellAt(b, place);
-    const box = el('div', 'nm-bay' + (small ? ' small' : '') + (rows.length > 6 ? ' many' : ''));
-    box.style.gridTemplateColumns = `22px repeat(${rows.length}, minmax(0, 1fr))`;
-    box.style.gridTemplateRows = `repeat(${poles.length}, minmax(0, 1fr)) 18px`;
+    const long = isLong(b), groups = long ? bayGroups(b) : [], top = groups.some(g => g.name) ? 1 : 0;
+    const box = el('div', 'nm-bay' + (small ? ' small' : '') + (long ? ' long' : '') + (rows.length > 6 ? ' many' : ''));
+    box.style.gridTemplateColumns = `${long ? '' : '22px '}repeat(${rows.length}, minmax(0, 1fr))`;
+    box.style.gridTemplateRows = `${top ? 'auto ' : ''}repeat(${poles.length}, minmax(0, 1fr)) 18px`;
+    const first = long ? 1 : 2;
     const put = (n, r, c) => { n.style.gridRow = r; n.style.gridColumn = c; box.append(n); };
-    poles.forEach((p, i) => put(el('span', 'nm-pole', pad2(p)), i + 1, 1));
+    if (top) groups.forEach(g => { const h = el('span', 'nm-var' + (g.name ? '' : ' none'), g.name || '?'); if (g.day) h.append(el('small', null, labelDay(g.day))); put(h, 1, `${g.at + 1} / span ${g.n}`); });
+    if (!long) poles.forEach((p, i) => put(el('span', 'nm-pole', pad2(p)), i + 1, 1));
     cells.forEach(c => {
-      const code = `${b.n}${c.row}${pad2(c.pole)}`, n = counts[c.row + c.pole] || 0, sel = !!on && on.row === c.row && on.pole === c.pole;
+      const code = placeCode(b, c), n = counts[c.row + c.pole] || 0, sel = !!on && on.row === c.row && on.pole === c.pole;
       const t = el('button', 'nm-cell' + (sel ? ' on' : '')); t.type = 'button';
       cellPaint(t, c);
       t.setAttribute('aria-pressed', String(sel));
       t.setAttribute('aria-label', [code, cellWord(c), n ? `${n} photo${n === 1 ? '' : 's'}` : null].filter(Boolean).join(', '));
-      if (!small) t.append(mapGlyph(c));
+      if (!small || !(c.crops || []).length) t.append(mapGlyph(c));
+      if (c.state === 'check' && !c.out) t.append(el('span', 'nm-q', '?'));
       t.append(el('span', 'nm-code', code));
       if (n) t.append(el('span', 'nm-n', String(n)));
       t.onclick = () => tap(c, sel);
-      put(t, poles.indexOf(c.pole) + 1, rows.indexOf(c.row) + 2);
+      put(t, poles.indexOf(c.pole) + 1 + top, rows.indexOf(c.row) + first);
     });
-    rows.forEach((r, i) => put(el('span', 'nm-row', r), poles.length + 1, i + 2));
+    rows.forEach((r, i) => put(el('span', 'nm-row', r), poles.length + 1 + top, i + first));
     return box;
   }
   // the place of a photo, never required: the map to tap, then the row and the pole one by one. st.place is read and written
   function placeCard(farmId, b, st) {
-    const box = el('section', 'nm-place'), last = Math.min(99, (MAP.get(farmId) || {}).last || 25), rows = bayRows(b);
+    const box = el('section', 'nm-place'), last = Math.min(99, (MAP.get(farmId) || {}).last || 25), rows = bayRows(b), long = isLong(b);
     box.setAttribute('aria-label', 'Place, optional');
     const set = p => { st.place = p; paint(); };
     const step = (name, value, less, more) => {
@@ -9968,12 +10022,12 @@ window.addEventListener('online', () => syncOutbox());
     function paint() {
       const p = st.place, head = el('div', 'nm-place-h');
       head.append(el('b', null, p ? placeCode(b, p) : 'Place'),
-        el('span', null, p ? [cellWord(bayCellAt(b, p)), `${p.pole * 2} m from the corridor`].filter(Boolean).join(' · ') : 'Optional: tap where the photo was taken'));
+        el('span', null, p ? [cellWord(bayCellAt(b, p)), p.pole ? `${p.pole * 2} m from the corridor` : null].filter(Boolean).join(' · ') : 'Optional: tap where the photo was taken'));
       if (p) { const x = el('button', null, 'Clear'); x.type = 'button'; x.onclick = () => set(null); head.append(x); }
       box.replaceChildren(head, bayMap(b, { place: p, small: true, tap: c => set({ row: c.row, pole: c.pole }) }));
       if (!p) return;
-      const i = rows.indexOf(p.row), at = (row, pole) => (row && pole >= 1 && pole <= last ? { row, pole } : null), steps = el('div', 'nm-steps');
-      steps.append(step('Row', p.row, at(rows[i - 1], p.pole), at(rows[i + 1], p.pole)), step('Pole', pad2(p.pole), at(p.row, p.pole - 1), at(p.row, p.pole + 1)));
+      const i = rows.indexOf(p.row), at = (row, pole) => (row && (pole == null ? long : pole >= 1 && pole <= last) ? { row, pole } : null), steps = el('div', 'nm-steps');
+      steps.append(step('Row', p.row, at(rows[i - 1], p.pole), at(rows[i + 1], p.pole)), step('Pole', p.pole ? pad2(p.pole) : '–', p.pole ? at(p.row, p.pole > 1 ? p.pole - 1 : long ? null : 0) : null, at(p.row, (p.pole || 0) + 1)));
       box.append(steps);
     }
     paint();
@@ -10033,7 +10087,7 @@ window.addEventListener('online', () => syncOutbox());
       farms = await dgFarmList(); before = shape(farms);
       for (const f of farms) {
         const day = todayISO();
-        await Promise.all([mapRead(f.id), dgRpc('dg_day', { p_farm: f.id, p_day: day }).then(dg => homeKeep(f.id, day, dg)).catch(() => { failed = true; })]);
+        await Promise.all([mapRead(f.id).then(() => labelHomeRead(f.id)), dgRpc('dg_day', { p_farm: f.id, p_day: day }).then(dg => homeKeep(f.id, day, dg)).catch(() => { failed = true; })]);
       }
       if (farms[0]) { try { DG.reqs = (await dgRpc('dg_my_requests', { p_farm: farms[0].id })) || []; } catch (e) { /* kept as it was */ } }
       try { DG.unsent = await dgUnsentRounds(); } catch (e) { /* kept as it was */ }
@@ -10070,10 +10124,12 @@ window.addEventListener('online', () => syncOutbox());
         const h = el('span', 'nm-tile-h'); h.append(el('b', null, name)); if (kind) h.append(el('small', null, kind));
         t.append(h);
         if (b) {
-          const g = el('span', 'nm-mini'), rows = bayRows(b), vine = !b.tables.some(x => x.row && x.pole), cells = bayCells(b).filter(c => !vine || c.pole === 2);
+          const g = el('span', 'nm-mini'), rows = bayRows(b), cells = bayCells(b), groups = isLong(b) ? bayGroups(b) : null;
           const poles = [...new Set(cells.map(c => c.pole))].sort((x, y) => y - x);
           g.style.gridTemplateColumns = `repeat(${rows.length}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${poles.length}, minmax(0, 1fr))`;
-          cells.forEach(c => { const i = el('i'); cellPaint(i, c); i.style.gridRow = poles.indexOf(c.pole) + 1; i.style.gridColumn = rows.indexOf(c.row) + 1; g.append(i); });
+          // a long bay: one block for each variety; the tables one by one
+          if (groups) groups.forEach(q => { const i = el('i'); cellPaint(i, cells[q.at]); i.style.gridColumn = `${q.at + 1} / span ${q.n}`; g.append(i); });
+          else cells.forEach(c => { const i = el('i'); cellPaint(i, c); i.style.gridRow = poles.indexOf(c.pole) + 1; i.style.gridColumn = rows.indexOf(c.row) + 1; g.append(i); });
           t.append(g);
         }
         t.append(el('span', 'nm-foot ' + cls, word));
@@ -10099,6 +10155,7 @@ window.addEventListener('online', () => syncOutbox());
       const rest = units.filter(u => !used.has(u.unit_id));
       if (rest.length) { const line = el('div', 'nm-line'); rest.forEach(u => line.append(tile(u.name || 'Zone', '', u, null))); card.append(line); }
       out.push(card);
+      { const lab = labelHomeRow(f.id); if (lab) out.push(lab); }
     }
     if (DG.unsent.length) out.push(dgUnsentBox(DG.unsent));
     if (DG.reqs.length) {
@@ -10191,6 +10248,224 @@ window.addEventListener('online', () => syncOutbox());
     pic.append(img); box.append(pic, el('span', 'dg-ph-tag' + (r.dead ? ' bad' : ''), r.dead ? 'Not sent' : [v.pos_code, 'sending'].filter(Boolean).join(' · ')));
     if (r.dead) box.title = String(r.error || '');
     return box;
+  }
+  // ── the crop label (29 Dec 2026, owner: "fix the crop planner during the digital scouting taking the picture of the crop
+  // label with variety and transplanting date") ──
+  // Anybody photographs it (the outbox, so also without signal); the AI reads it; a manager or the agronomist checks the
+  // reading here and puts it on the planner. Only for the bays of a farm with a map.
+  const LABELS = new Map();                    // farm|zone → what crop_labels answered
+  const LABEL_HOME = new Map();                // farm → { may, open: { zone: n } }, for the start page
+  const LABEL_PICS = new Map();                // a label's small picture, read once
+  let labelTimer = null;
+  const labelKey = (farmId, bay) => farmId + '|' + (bay && bay.zone_id);
+  const labelDay = d => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(d.slice(0, 4) !== todayISO().slice(0, 4) ? { year: 'numeric' } : {}) }) : '');
+  const labelCrop = c => [c.name, c.variety && !String(c.name).toLowerCase().includes(String(c.variety).toLowerCase()) ? c.variety : null].filter(Boolean).join(' · ');
+  function labelWhy(e) {
+    if (errKind(e) === 'net') return 'No answer. Close this and look at the label again when there is signal';
+    let why = String((e && e.message) || e).replace(/^\d+ /, '');
+    try { const j = JSON.parse(why); why = j.message || j.error || why; } catch (e2) { const m = /"message"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(why); if (m) why = m[1]; }
+    return why.charAt(0).toUpperCase() + why.slice(1, 200);
+  }
+  async function labelRead(farmId, bay) {
+    if (!bay || !navigator.onLine || !session) return;
+    try {
+      const L = await dgRpc('crop_labels', { p_farm: farmId, p_zone: bay.zone_id, p_have: [...LABEL_PICS.keys()] });
+      (L.labels || []).forEach(l => { if (l.photo_data) LABEL_PICS.set(l.id, l.photo_data); delete l.photo_data; });
+      LABELS.set(labelKey(farmId, bay), L);
+    }
+    catch (e) { /* kept as it was; a database without it: no labels here */ }
+    // one is being read: looked at again in a few seconds, not at the next 20 s
+    const L = LABELS.get(labelKey(farmId, bay));
+    clearTimeout(labelTimer);
+    if (L && (L.labels || []).some(l => ['queued', 'reading'].includes(l.status))) labelTimer = setTimeout(() => {
+      if (!document.hidden && dgOpen() && DG.page === 'zone' && (DG.unitKey || {}).farmId === farmId) dgRefresh(false).catch(() => {});
+    }, 5000);
+  }
+  async function labelHomeRead(farmId) {
+    if (!mapBays(farmId).length) return;
+    try { const r = await dgRpc('crop_labels', { p_farm: farmId }); LABEL_HOME.set(farmId, { may: !!r.may_apply, open: r.open || {} }); } catch (e) { /* kept */ }
+  }
+  // on the start page, for who may put them on the planner: a line that opens the first bay with labels to check
+  function labelHomeRow(farmId) {
+    const h = LABEL_HOME.get(farmId), b = h && h.may && mapBays(farmId).filter(x => h.open[x.zone_id]);
+    if (!b || !b.length) return null;
+    const n = b.reduce((a, x) => a + Number(h.open[x.zone_id]), 0), row = el('button', 'btn btn-block dg-reqs');
+    row.textContent = ''; row.append(el('span', null, `{i:sprout} ${n} crop label${n === 1 ? '' : 's'} to check · ${b.map(x => 'Bay ' + x.n).join(', ')}`));
+    row.type = 'button'; row.onclick = () => openBay(farmId, b[0].zone_id);
+    return row;
+  }
+
+  // ── photographing one ──
+  // the table or the row: the one chosen on the map, else asked for (a label with no place corrects nothing)
+  async function labelPlace(farmId, bay) {
+    const c = bayCellAt(bay, DG.place);
+    if (c && !c.aside) return DG.place;
+    return dgSheet(isLong(bay) ? 'Which row is the label of?' : 'Which table is the label of?', (card, done) => {
+      const no = el('button', 'fb-btn', 'Cancel'), acts = el('div', 'fb-actions'); no.type = 'button'; no.onclick = () => done(null); acts.append(no);
+      card.append(bayMap(bay, { small: true, tap: c1 => { if (!c1.aside) done({ row: c1.row, pole: c1.pole }); } }), acts);
+    });
+  }
+  async function labelAdd(farmId, u, bay) {
+    const place = await labelPlace(farmId, bay);
+    if (!place) return;
+    const r = await takeTrapPhoto('', 'The crop label: close, straight and in focus, so that you can read it yourself', 'health');
+    if (r === 'cancel') return;
+    const f = r || await dgPickFile();
+    if (!f) return;
+    let big, thumb, full;
+    try {
+      big = await shrinkPhoto(f, 2400, null);
+      thumb = shrinkCanvas(big.canvas, 480, 0.6);
+      full = await new Promise(res => big.canvas.toBlob(res, 'image/jpeg', 0.88));
+      freeCanvas(big.canvas);
+    } catch (e) { full = null; }
+    if (!full) { showToast('That photo could not be read: try again', 'error'); return; }
+    const cref = uuid(), path = dgPath(farmId, todayISO(), 'label', cref), t = await dgShotTime(f);
+    await dgQueue({ rpc: 'crop_label_add', uploads: [{ path, blob: full, type: 'image/jpeg' }], chain: 'dg:' + cref,
+      args: { p: { farm_id: farmId, client_ref: cref, zone_id: bay.zone_id, place, photo_path: path, photo_data: thumb, taken_at: new Date(t || Date.now()).toISOString() } },
+      view: { kind: 'label', farm_id: farmId, unit_id: u.unit_id, thumb, place: labelPlaceName(bay, place) } });
+    showToast(navigator.onLine ? 'Label saved: sending' : 'Label saved on this phone: it is read when there is signal', 'success');
+  }
+  const labelPlaceName = (bay, p) => { const c = bayCellAt(bay, p); return placeCode(bay, c ? { row: c.row, pole: c.pole } : p); };
+
+  // ── the labels of the open bay ──
+  function labelBox(farmId, u, bay, pendHere, canAdd) {
+    // not read yet (no signal): a label can be photographed all the same. A map without `lines` is of a database without labels
+    const L = LABELS.get(labelKey(farmId, bay)) || ('lines' in bay ? { labels: [], crops: [] } : null);
+    if (!L) return null;
+    const box = el('section', 'nm-labels'), waiting = pendHere.filter(r => r.payload.view.kind === 'label');
+    box.setAttribute('aria-label', 'Crop labels');
+    const row = (img, name, word, cls, go) => {
+      const b = el(go ? 'button' : 'div', 'nm-label ' + (cls || '')), pic = el('img'), txt = el('span', 'nm-label-t'); pic.alt = '';
+      if (img) pic.src = img;
+      txt.append(el('b', null, name), el('span', null, word)); b.append(pic, txt);
+      if (go) { b.type = 'button'; b.onclick = go; }
+      return b;
+    };
+    waiting.forEach(r => box.append(row(r.payload.view.thumb, r.payload.view.place, r.dead ? 'Not sent: ' + labelWhy(r.error) : 'Sending', r.dead ? 'bad' : '')));
+    (L.labels || []).forEach(l => {
+      const rd = l.reading || {}, c = (L.crops || []).find(x => x.id === rd.crop_id);
+      const read = [c ? c.name : rd.crop_text, rd.cultivar, labelDay(rd.day)].filter(Boolean).join(' · ');
+      if (l.status === 'applied') { box.append(row(LABEL_PICS.get(l.id), l.place, `On the planner: ${l.done || ''}`, 'ok', () => labelDone(l, farmId, bay, L))); return; }
+      const word = ['queued', 'reading'].includes(l.status) ? 'Reading the label' : l.status === 'failed' ? 'Not read' : read || 'Nothing could be read';
+      box.append(row(LABEL_PICS.get(l.id), l.place, word + (['queued', 'reading'].includes(l.status) ? '' : L.may_apply ? ' · check it' : ' · a manager checks it'), l.status === 'failed' ? 'part' : '', () => labelSheet(l, farmId, bay, L)));
+    });
+    if (canAdd) {
+      const at = bayCellAt(bay, DG.place), add = el('button', 'btn btn-block', `{i:sprout} Crop label${at && !at.aside ? ' of ' + labelPlaceName(bay, DG.place) : ''}`);
+      add.type = 'button'; add.title = 'Photograph the label: its variety and transplanting day correct the crop planner'; add.onclick = () => labelAdd(farmId, u, bay);
+      box.append(add);
+    }
+    return box.childNodes.length ? box : null;
+  }
+  // after a change on the planner: the labels, and the map with its crops, are read again
+  async function labelMoved(farmId, bay) {
+    const m = MAP.get(farmId); if (m) m.at = 0;
+    await Promise.all([labelRead(farmId, bay), mapRead(farmId)]);
+    if (dgOpen() && DG.page === 'zone' && !document.querySelector('.fb-sheet, .fb-cam, .fb-viewer')) { await dgPaintZone(); DG.lastSig = await dgPageSig(); }
+  }
+  // one call, with its button held; true when it went through
+  async function labelCall(btns, name, args) {
+    btns.forEach(b => { b.disabled = true; });
+    try { return await dgRpc(name, args) || true; }
+    catch (e) { showToast(labelWhy(e), 'error'); btns.forEach(b => { b.disabled = false; }); return null; }
+  }
+  function labelPhoto(l) {
+    const img = el('img', 'dg-img big whole'); img.alt = 'The label'; if (LABEL_PICS.has(l.id)) img.src = LABEL_PICS.get(l.id);
+    img.onclick = () => dgFullPhoto(l, img, 'Label · ' + l.place);
+    img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', 'The label: open it large'); img.onkeydown = e => { if (e.key === 'Enter') img.onclick(); };
+    return img;
+  }
+  async function labelDone(l, farmId, bay, L) {
+    const out = await dgSheet('Label · ' + l.place, (card, done) => {
+      card.append(labelPhoto(l), el('p', 'fb-meta', [`On the planner: ${l.done || ''}`, l.settled_by ? firstName(l.settled_by) : null, dgHm(l.settled_at)].filter(Boolean).join(' · ')));
+      const acts = el('div', 'fb-actions'), ok = el('button', 'fb-btn', 'Close'); ok.type = 'button'; ok.onclick = () => done(null);
+      if (L.may_apply && l.may_undo) { const un = el('button', 'fb-btn', 'Undo: as it was before'); un.type = 'button'; un.onclick = async () => { if (await labelCall([un, ok], 'crop_label_undo', { p_id: l.id })) done('undone'); }; acts.append(un); }
+      else if (L.may_apply) card.append(el('p', 'fb-meta', 'To change it, use the crop planner on Naked Heart.'));
+      acts.append(ok); card.append(acts);
+    });
+    if (out) { showToast('The planner is as it was before', 'success'); await labelMoved(farmId, bay); }
+  }
+
+  // ── checking one: what the planner says, what the label says, and Update planner ──
+  async function labelSheet(l, farmId, bay, L) {
+    const now = l.now || { crops: [] }, rd = l.reading || {}, busy = ['queued', 'reading'].includes(l.status), long = !!l.long, may = !!L.may_apply;
+    const old = (now.crops || []);
+    // the batch it is about: the only one there, or the one of the same crop
+    const st = { plan: old.length === 1 ? old[0].plan_id : (old.filter(c => c.crop_id === rd.crop_id).length === 1 ? old.find(c => c.crop_id === rd.crop_id).plan_id : null), mode: null };
+    const had = () => { const c = old.find(x => x.plan_id === st.plan); return long ? (now.row ? { ...now.row, name: (old[0] || {}).name, crop_id: (old[0] || {}).crop_id, planted: true } : null) : c || null; };
+    const plannerWord = c => [c.name, c.cultivar || c.variety, c.day ? (c.planted === false ? 'planned ' : '') + labelDay(c.day) : null].filter(Boolean).join(' · ');
+    let missed = false;
+    const out = await dgSheet('Label · ' + l.place, (card, done) => {
+      card.classList.add('nm-shot');
+      card.append(labelPhoto(l));
+      const said = el('dl', 'nm-said'), line = (k, v) => said.append(el('dt', null, k), el('dd', null, v));
+      line('Planner', long ? (now.row ? plannerWord(had()) : old[0] ? `${old[0].name} · this row is not written down` : 'Nothing recorded') : old.map(plannerWord).join(' + ') || (now.state === 'empty' ? 'Empty' : 'Nothing recorded'));
+      line('Label', busy ? 'Being read' : l.status === 'failed' ? 'Not read' + (l.error ? ': ' + l.error : '') : [rd.crop_text, rd.cultivar, rd.day ? labelDay(rd.day) : rd.day_text, rd.plants ? rd.plants + ' plants' : null].filter(Boolean).join(' · ') || 'Nothing could be read');
+      card.append(said);
+      if (rd.day_kind === 'sown') card.append(el('p', 'fb-meta', 'The date on the label is a sowing day: type the transplanting day.'));
+      else if (!busy && l.status !== 'failed' && rd.day_text && !rd.day) card.append(el('p', 'fb-meta', 'The date is not sure: type it as you read it.'));
+      if (rd.note) card.append(el('p', 'fb-meta', rd.note));
+      const acts = el('div', 'fb-actions'), btn = (t, cls) => { const b = el('button', 'fb-btn' + (cls || ''), t); b.type = 'button'; return b; };
+      const close = btn('Close'); close.onclick = () => done(null);
+      const drop = btn('Remove'), again = btn('Read it again');
+      let sure = false;
+      drop.onclick = async () => { if (!sure) { sure = true; drop.textContent = 'Remove it for good?'; return; } if (await labelCall([drop], 'crop_label_dismiss', { p_id: l.id })) done('removed'); };
+      again.onclick = async () => { if (await labelCall([again], 'crop_label_again', { p_id: l.id })) done('again'); };
+      const canDrop = may || l.mine;
+      if (busy || !may) {
+        if (!may && !busy) card.append(el('p', 'fb-meta', 'A manager or the agronomist checks it and puts it on the planner.'));
+        if (canDrop) acts.append(drop);
+        if (!busy && l.status === 'failed' && l.may_ask) acts.append(again);
+        acts.append(close); card.append(acts); return;
+      }
+      // the form: filled with the reading, every field a person's to correct
+      const form = el('div', 'nm-form'), field = (name, inp) => { const w = el('label', null); w.append(el('span', null, name), inp); form.append(w); return inp; };
+      const crop = el('select'), none = el('option', null, 'Choose the crop'); none.value = ''; crop.append(none);
+      (L.crops || []).forEach(c => { const o = el('option', null, labelCrop(c)); o.value = c.id; crop.append(o); });
+      const has = id => !!id && (L.crops || []).some(c => c.id === id);
+      const setCrop = id => { crop.value = has(id) ? id : ''; };
+      const cv = el('input'), day = el('input'), plants = el('input');
+      cv.type = 'text'; cv.maxLength = 60; cv.autocomplete = 'off'; cv.value = rd.cultivar || ''; day.type = 'date'; day.max = L.today || todayISO(); day.value = rd.day || '';
+      plants.type = 'number'; plants.inputMode = 'numeric'; plants.min = '1'; plants.value = rd.plants || '';
+      const other = long && has(rd.crop_id) && old[0] && rd.crop_id !== old[0].crop_id;
+      if (other) card.append(el('p', 'fb-meta', `The label says ${labelCrop(L.crops.find(c => c.id === rd.crop_id))}, the bay grows ${old[0].name}. If the whole bay changed, change it on the crop planner first.`));
+      const which = el('div', 'fb-actions dg-chips'), mode = el('div'), told = el('p', 'fb-meta nm-told'), go = btn('Update planner', ' fb-btn-primary');
+      // a day well after the one on the planner, or another crop: most often a new planting
+      const guess = () => { const h = had(); if (!h || h.planted === false) return 'fix'; const later = day.value && h.day ? (Date.parse(day.value) - Date.parse(h.day)) / 864e5 : 0;
+        return later > 21 || (later > 0 && crop.value && h.crop_id !== crop.value) ? 'new' : 'fix'; };
+      const paint = () => {
+        const h = had(), two = !long && old.length > 1, m = st.mode || guess();
+        which.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === st.plan)));
+        mode.hidden = !h || h.planted === false;
+        mode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === m)));
+        told.textContent = two && !st.plan ? 'Two crops stand there: choose which one the label is of.' : !h ? 'It is written down as planted there.' : h.planted === false ? 'It was planned: it is confirmed as planted that day.'
+          : m === 'fix' ? 'The same plants: the planner had them wrong.' : long ? 'The row was planted again: what stood there stays in its note.' : 'Other plants took its place: the old batch is closed on the planner.';
+        go.disabled = other || !crop.value || !day.value || (two && !st.plan) || (long && !cv.value.trim() && !(now.row || {}).cultivar);
+        return m;
+      };
+      setCrop(rd.crop_id || (long ? (old[0] || {}).crop_id : (had() || {}).crop_id));
+      if (rd.crop_text && !rd.crop_id && !long) { setCrop(''); card.append(el('p', 'fb-meta', `“${rd.crop_text}” is not a crop of the list for sure: choose it.`)); }
+      if (!long && old.length > 1) { old.forEach(c => { const b = btn(plannerWord(c)); b.dataset.v = c.plan_id; b.onclick = () => { st.plan = c.plan_id; paint(); }; which.append(b); }); card.append(which); }
+      if (long && old.length) { crop.disabled = has((old[0] || {}).crop_id); if (crop.disabled) crop.value = old[0].crop_id; }
+      field('Crop', crop); field('Variety', cv); field('Transplanted', day); if (long) field('Plants (optional)', plants);
+      const seg = el('div', 'fb-actions dg-chips'); [['fix', 'A correction'], ['new', 'A new planting']].forEach(([v, t]) => { const b = btn(t); b.dataset.v = v; b.onclick = () => { st.mode = v; paint(); }; seg.append(b); }); mode.append(seg);
+      [crop, cv, day].forEach(x => { x.oninput = x.onchange = paint; });
+      card.append(form, mode, told);
+      go.onclick = async () => {
+        const m = paint();
+        if (go.disabled) return;
+        const r = await labelCall([go, drop], 'crop_label_apply', { p: { id: l.id, mode: m, crop_id: crop.value, cultivar: cv.value.trim() || null, day: day.value, ...(long ? { plants: plants.value.trim() || null, seen: now.row || null } : { plan_id: st.plan, seen: old }) } });
+        if (!r) { missed = true; if (!card.isConnected) await labelMoved(farmId, bay); }
+        else if (card.isConnected) done({ said: r.said });
+        else { showToast(`${l.place} on the planner: ${r.said}`, 'success'); await labelMoved(farmId, bay); }      // the sheet was closed meanwhile
+      };
+      if (l.status === 'failed' && l.may_ask) card.append(again);
+      acts.append(drop, close, go); card.append(acts);
+      paint();
+    });
+    if (!out) { if (missed) await labelMoved(farmId, bay); return; }          // refused: what is there now is read again
+    if (out.said) showToast(`${l.place} on the planner: ${out.said}`, 'success'); else if (out === 'removed') showToast('Label removed', 'info');
+    await labelMoved(farmId, bay);
   }
   // ── the feed (0.11.134): the farm's photos and trap readings of the last 7 or 30 days as posts, in the server's order
   // (dg_feed), 20 a page; a tap opens the post, Back comes here at the same place ──
@@ -10403,6 +10678,7 @@ window.addEventListener('online', () => syncOutbox());
     if (fd.stale) box.append(el('div', 'config-hint', 'No signal: as read before.'));
     const bay = mapBay(farmId, unitId), canAdd = dgCanAdd(D), canFile = dgCanFile(D);
     if (bay) box.append(dgBayMap(bay, ru, pend, pendHere, canFile));
+    if (bay) { const lab = labelBox(farmId, u, bay, pendHere, canAdd); if (lab) box.append(lab); }
     if (u.task_id && DG.unsent.some(x => x.key === 'srv:' + u.task_id)) box.append(dgUnsentBox(DG.unsent.filter(x => x.key === 'srv:' + u.task_id)));
     const adds = pendHere.filter(r => !r.dead && ['photo', 'trap'].includes(r.payload.view.kind)).length;
     const uNow = dgWithPending(u, pendHere.filter(r => !r.dead).map(r => r.payload.view));    // as it will be once sent

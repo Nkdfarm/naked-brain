@@ -45,6 +45,7 @@
     if (fd.stale) box.append(el('div', 'config-hint', 'No signal: as read before.'));
     const bay = mapBay(farmId, unitId), canAdd = dgCanAdd(D), canFile = dgCanFile(D);
     if (bay) box.append(dgBayMap(bay, ru, pend, pendHere, canFile));
+    if (bay) { const lab = labelBox(farmId, u, bay, pendHere, canAdd); if (lab) box.append(lab); }
     if (u.task_id && DG.unsent.some(x => x.key === 'srv:' + u.task_id)) box.append(dgUnsentBox(DG.unsent.filter(x => x.key === 'srv:' + u.task_id)));
     const adds = pendHere.filter(r => !r.dead && ['photo', 'trap'].includes(r.payload.view.kind)).length;
     const uNow = dgWithPending(u, pendHere.filter(r => !r.dead).map(r => r.payload.view));    // as it will be once sent

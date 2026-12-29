@@ -30,66 +30,96 @@
   // rows from the left standing in the corridor, poles from the far end down to the corridor
   const bayRows = b => [...new Set([...(b.tables.some(t => t.row && t.pole) ? [] : b.rows || []), ...b.tables.map(t => t.row), ...bayAside(b).map(a => a.row)].filter(Boolean))].sort();
   const bayAside = b => [].concat(...(b.beside || [])).map(a => { const m = /^\d+([A-Z])(\d+)$/.exec((a && a.code) || ''); return m && { row: m[1], pole: +m[2], aside: a.label || 'No table', crops: [] }; }).filter(Boolean);
-  const BAY_THIRDS = [2, 10, 18];              // vines have no tables: a row is cut in three to tap on
+  // vines and strawberries have no tables: each row is one long strip, a place by itself (7F), the pole only if wanted
+  const isLong = b => !b.tables.some(t => t.row && t.pole);
+  // what grows on a table: beside plants that stand there, a plan nobody confirmed is not shown (as Naked Heart)
+  const standing = t => { const c = t.crops || [], on = c.filter(x => x.planted !== false); return on.length && on.length < c.length ? { ...t, crops: on } : t; };
   function bayCells(b) {
-    const named = b.tables.filter(t => t.row && t.pole);
+    const named = b.tables.filter(t => t.row && t.pole).map(standing);
     if (named.length) return [...named, ...bayAside(b)];
-    return bayRows(b).flatMap(row => BAY_THIRDS.map(pole => ({ ...(b.tables[0] || { crops: [] }), row, pole })));
+    return bayRows(b).map(row => ({ ...standing(b.tables[0] || { crops: [] }), row, pole: null, line: (b.lines || []).find(l => l.row === row) || null }));
+  }
+  // the rows of a long bay by variety, as Naked Heart (cultivarLines): neighbouring rows of one variety planted within a
+  // week are one block. A row nobody wrote down goes with them when it stands inside the block, or the bay has only one
+  function bayGroups(b) {
+    const rows = bayRows(b), at = l => rows.indexOf(l.row), blocks = [];
+    (b.lines || []).filter(l => at(l) >= 0).sort((x, y) => at(x) - at(y)).forEach(l => {
+      const g = blocks[blocks.length - 1];
+      if (g && g.name === l.cultivar && Math.abs(Date.parse(l.day) - Date.parse(g.day)) <= 7 * 864e5) g.to = at(l); else blocks.push({ name: l.cultivar, day: l.day, from: at(l), to: at(l) });
+    });
+    if (blocks.length === 1) { blocks[0].from = 0; blocks[0].to = rows.length - 1; }
+    const out = [];
+    for (let i = 0; i < rows.length;) {
+      const g = blocks.find(x => x.from <= i && i <= x.to), next = g ? g.to + 1 : Math.min(rows.length, ...blocks.filter(x => x.from > i).map(x => x.from));
+      // the day is said only where it tells two plantings of the same variety apart
+      out.push({ at: i, n: next - i, name: g ? g.name : '', day: g && blocks.some(x => x !== g && x.name === g.name) ? g.day : null });
+      i = next;
+    }
+    return out;
   }
   // the table a pole falls on: the last one that starts before it, else the row's first
   function bayCellAt(b, place) {
     const r = place ? bayCells(b).filter(c => c.row === place.row).sort((x, y) => x.pole - y.pole) : [];
     return r.filter(c => c.pole <= place.pole).pop() || r[0] || null;
   }
-  const placeCode = (b, p) => (b && p ? `${b.n}${p.row}${pad2(p.pole)}` : '');
-  const placeOf = code => { const m = /^\d+([A-Z])(\d{1,2})$/.exec(code || ''); return m ? { row: m[1], pole: +m[2] } : null; };
+  const placeCode = (b, p) => (b && p ? `${b.n}${p.row}${p.pole ? pad2(p.pole) : ''}` : '');
+  const placeOf = code => { const m = /^\d+([A-Z])(\d{1,2})?$/.exec(code || ''); return m ? { row: m[1], pole: m[2] ? +m[2] : null } : null; };
   const samePlace = (a, b) => (!a && !b) || (!!a && !!b && a.row === b.row && a.pole === b.pole);
-  const cellWord = c => !c ? '' : c.aside || (c.out ? 'Out of service' : (c.crops || []).map(x => x.name).join(' + ')
-    || (c.state === 'empty' ? 'Empty' : 'No crop recorded'));
+  const cellWord = c => !c ? '' : c.aside || (c.out ? 'Out of service' : [(c.crops || []).map(x => x.name).join(' + '), c.line && c.line.cultivar, c.state === 'check' ? 'planted?' : null].filter(Boolean).join(' · ')
+    || (c.state === 'empty' ? 'Empty' : 'Not known'));
   // the bay in one word: how it grows (tables), or what grows in it (one crop for the whole bay)
   function bayKind(b) {
     if (b.type === 'ebb_flow') return 'EBB';
     if (b.type === 'nft') return 'NFT';
-    return [...new Set(b.tables.flatMap(t => t.crops || []).map(c => MAP_KINDS[mapKind(c)][0]))].slice(0, 2).join(', ');
+    return [...new Set(b.tables.flatMap(t => standing(t).crops || []).map(c => MAP_KINDS[mapKind(c)][0]))].slice(0, 2).join(', ');
   }
-  // a cell's colour: its crops side by side
+  // a cell's colour: its crops side by side, each as wide as its gutters when they are known. As on Naked Heart: planned but not confirmed is dashed with a "?", not known
+  // is dashed with a "?" and no colour, experiments are hatched, empty is plain
   function cellPaint(node, c) {
     const cols = (c.crops || []).map(x => `var(--crop-${MAP_KINDS[mapKind(x)][2]})`);
-    if (!cols.length || c.out) { node.classList.add('none'); return; }
-    node.style.setProperty('--fill', cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols.map((x, i) => `${x} ${100 * i / cols.length}% ${100 * (i + 1) / cols.length}%`).join(', ')})`);
+    if (c.aside || c.out) { node.classList.add('aside'); return; }
+    if (!cols.length) { node.classList.add('none'); if (c.state !== 'empty') node.classList.add('ask'); return; }
+    if (c.state === 'check') node.classList.add('ask', 'maybe');
+    const u = (c.crops || []).map(x => Number(x.units) || 0), w = u.every(x => x > 0) ? u : u.map(() => 1), sum = w.reduce((a, x) => a + x, 0);
+    let from = 0; const stops = cols.map((x, i) => { const to = from + 100 * w[i] / sum, t = `${x} ${from}% ${to}%`; from = to; return t; });
+    node.style.setProperty('--fill', cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${stops.join(', ')})`);
   }
   function mapGlyph(c) {
     const k = (c.crops || [])[0], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true');
-    p.setAttribute('d', k && !c.out ? MAP_KINDS[mapKind(k)][1] : 'M5.5 8h5'); s.append(p);
+    p.setAttribute('d', k && !c.out ? MAP_KINDS[mapKind(k)][1] : c.aside || c.out || c.state === 'empty' ? 'M5.5 8h5' : 'M5.6 6A2.4 2.4 0 1 1 8 8.6V9.8M8 12v.1'); s.append(p);
     return s;
   }
   // the map of a bay. place: what is selected; counts: photos by table ("B10" → 2); tap(cell)
   function bayMap(b, { place = null, counts = {}, small = false, tap }) {
     const rows = bayRows(b), cells = bayCells(b), poles = [...new Set(cells.map(c => c.pole))].sort((x, y) => y - x), on = bayCellAt(b, place);
-    const box = el('div', 'nm-bay' + (small ? ' small' : '') + (rows.length > 6 ? ' many' : ''));
-    box.style.gridTemplateColumns = `22px repeat(${rows.length}, minmax(0, 1fr))`;
-    box.style.gridTemplateRows = `repeat(${poles.length}, minmax(0, 1fr)) 18px`;
+    const long = isLong(b), groups = long ? bayGroups(b) : [], top = groups.some(g => g.name) ? 1 : 0;
+    const box = el('div', 'nm-bay' + (small ? ' small' : '') + (long ? ' long' : '') + (rows.length > 6 ? ' many' : ''));
+    box.style.gridTemplateColumns = `${long ? '' : '22px '}repeat(${rows.length}, minmax(0, 1fr))`;
+    box.style.gridTemplateRows = `${top ? 'auto ' : ''}repeat(${poles.length}, minmax(0, 1fr)) 18px`;
+    const first = long ? 1 : 2;
     const put = (n, r, c) => { n.style.gridRow = r; n.style.gridColumn = c; box.append(n); };
-    poles.forEach((p, i) => put(el('span', 'nm-pole', pad2(p)), i + 1, 1));
+    if (top) groups.forEach(g => { const h = el('span', 'nm-var' + (g.name ? '' : ' none'), g.name || '?'); if (g.day) h.append(el('small', null, labelDay(g.day))); put(h, 1, `${g.at + 1} / span ${g.n}`); });
+    if (!long) poles.forEach((p, i) => put(el('span', 'nm-pole', pad2(p)), i + 1, 1));
     cells.forEach(c => {
-      const code = `${b.n}${c.row}${pad2(c.pole)}`, n = counts[c.row + c.pole] || 0, sel = !!on && on.row === c.row && on.pole === c.pole;
+      const code = placeCode(b, c), n = counts[c.row + c.pole] || 0, sel = !!on && on.row === c.row && on.pole === c.pole;
       const t = el('button', 'nm-cell' + (sel ? ' on' : '')); t.type = 'button';
       cellPaint(t, c);
       t.setAttribute('aria-pressed', String(sel));
       t.setAttribute('aria-label', [code, cellWord(c), n ? `${n} photo${n === 1 ? '' : 's'}` : null].filter(Boolean).join(', '));
-      if (!small) t.append(mapGlyph(c));
+      if (!small || !(c.crops || []).length) t.append(mapGlyph(c));
+      if (c.state === 'check' && !c.out) t.append(el('span', 'nm-q', '?'));
       t.append(el('span', 'nm-code', code));
       if (n) t.append(el('span', 'nm-n', String(n)));
       t.onclick = () => tap(c, sel);
-      put(t, poles.indexOf(c.pole) + 1, rows.indexOf(c.row) + 2);
+      put(t, poles.indexOf(c.pole) + 1 + top, rows.indexOf(c.row) + first);
     });
-    rows.forEach((r, i) => put(el('span', 'nm-row', r), poles.length + 1, i + 2));
+    rows.forEach((r, i) => put(el('span', 'nm-row', r), poles.length + 1 + top, i + first));
     return box;
   }
   // the place of a photo, never required: the map to tap, then the row and the pole one by one. st.place is read and written
   function placeCard(farmId, b, st) {
-    const box = el('section', 'nm-place'), last = Math.min(99, (MAP.get(farmId) || {}).last || 25), rows = bayRows(b);
+    const box = el('section', 'nm-place'), last = Math.min(99, (MAP.get(farmId) || {}).last || 25), rows = bayRows(b), long = isLong(b);
     box.setAttribute('aria-label', 'Place, optional');
     const set = p => { st.place = p; paint(); };
     const step = (name, value, less, more) => {
@@ -102,12 +132,12 @@
     function paint() {
       const p = st.place, head = el('div', 'nm-place-h');
       head.append(el('b', null, p ? placeCode(b, p) : 'Place'),
-        el('span', null, p ? [cellWord(bayCellAt(b, p)), `${p.pole * 2} m from the corridor`].filter(Boolean).join(' · ') : 'Optional: tap where the photo was taken'));
+        el('span', null, p ? [cellWord(bayCellAt(b, p)), p.pole ? `${p.pole * 2} m from the corridor` : null].filter(Boolean).join(' · ') : 'Optional: tap where the photo was taken'));
       if (p) { const x = el('button', null, 'Clear'); x.type = 'button'; x.onclick = () => set(null); head.append(x); }
       box.replaceChildren(head, bayMap(b, { place: p, small: true, tap: c => set({ row: c.row, pole: c.pole }) }));
       if (!p) return;
-      const i = rows.indexOf(p.row), at = (row, pole) => (row && pole >= 1 && pole <= last ? { row, pole } : null), steps = el('div', 'nm-steps');
-      steps.append(step('Row', p.row, at(rows[i - 1], p.pole), at(rows[i + 1], p.pole)), step('Pole', pad2(p.pole), at(p.row, p.pole - 1), at(p.row, p.pole + 1)));
+      const i = rows.indexOf(p.row), at = (row, pole) => (row && (pole == null ? long : pole >= 1 && pole <= last) ? { row, pole } : null), steps = el('div', 'nm-steps');
+      steps.append(step('Row', p.row, at(rows[i - 1], p.pole), at(rows[i + 1], p.pole)), step('Pole', p.pole ? pad2(p.pole) : '–', p.pole ? at(p.row, p.pole > 1 ? p.pole - 1 : long ? null : 0) : null, at(p.row, (p.pole || 0) + 1)));
       box.append(steps);
     }
     paint();
@@ -167,7 +197,7 @@
       farms = await dgFarmList(); before = shape(farms);
       for (const f of farms) {
         const day = todayISO();
-        await Promise.all([mapRead(f.id), dgRpc('dg_day', { p_farm: f.id, p_day: day }).then(dg => homeKeep(f.id, day, dg)).catch(() => { failed = true; })]);
+        await Promise.all([mapRead(f.id).then(() => labelHomeRead(f.id)), dgRpc('dg_day', { p_farm: f.id, p_day: day }).then(dg => homeKeep(f.id, day, dg)).catch(() => { failed = true; })]);
       }
       if (farms[0]) { try { DG.reqs = (await dgRpc('dg_my_requests', { p_farm: farms[0].id })) || []; } catch (e) { /* kept as it was */ } }
       try { DG.unsent = await dgUnsentRounds(); } catch (e) { /* kept as it was */ }
@@ -204,10 +234,12 @@
         const h = el('span', 'nm-tile-h'); h.append(el('b', null, name)); if (kind) h.append(el('small', null, kind));
         t.append(h);
         if (b) {
-          const g = el('span', 'nm-mini'), rows = bayRows(b), vine = !b.tables.some(x => x.row && x.pole), cells = bayCells(b).filter(c => !vine || c.pole === 2);
+          const g = el('span', 'nm-mini'), rows = bayRows(b), cells = bayCells(b), groups = isLong(b) ? bayGroups(b) : null;
           const poles = [...new Set(cells.map(c => c.pole))].sort((x, y) => y - x);
           g.style.gridTemplateColumns = `repeat(${rows.length}, minmax(0, 1fr))`; g.style.gridTemplateRows = `repeat(${poles.length}, minmax(0, 1fr))`;
-          cells.forEach(c => { const i = el('i'); cellPaint(i, c); i.style.gridRow = poles.indexOf(c.pole) + 1; i.style.gridColumn = rows.indexOf(c.row) + 1; g.append(i); });
+          // a long bay: one block for each variety; the tables one by one
+          if (groups) groups.forEach(q => { const i = el('i'); cellPaint(i, cells[q.at]); i.style.gridColumn = `${q.at + 1} / span ${q.n}`; g.append(i); });
+          else cells.forEach(c => { const i = el('i'); cellPaint(i, c); i.style.gridRow = poles.indexOf(c.pole) + 1; i.style.gridColumn = rows.indexOf(c.row) + 1; g.append(i); });
           t.append(g);
         }
         t.append(el('span', 'nm-foot ' + cls, word));
@@ -233,6 +265,7 @@
       const rest = units.filter(u => !used.has(u.unit_id));
       if (rest.length) { const line = el('div', 'nm-line'); rest.forEach(u => line.append(tile(u.name || 'Zone', '', u, null))); card.append(line); }
       out.push(card);
+      { const lab = labelHomeRow(f.id); if (lab) out.push(lab); }
     }
     if (DG.unsent.length) out.push(dgUnsentBox(DG.unsent));
     if (DG.reqs.length) {
